@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://22klg7sr47f6"]
 
-[ext_resource type="Script" uid="uid://cawqa8lb3mf4l" path="res://bush.gd" id="1_luc60"]
+[ext_resource type="Script" uid="uid://cawqa8lb3mf4l" path="res://scenes/world/bush.gd" id="1_luc60"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_4ghg6"]
 radius = 18.0

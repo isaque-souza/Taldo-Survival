@@ -1,6 +1,9 @@
 
 extends StaticBody2D
 
+# O que este recurso dá quando coletado
+@export var resource_type: String = "pedra"
+
 func _ready():
 	add_to_group("resources")
 
@@ -52,5 +55,6 @@ func _draw():
 		3.0
 	)
 
-func collect():
+func collect() -> String:
 	queue_free()
+	return resource_type

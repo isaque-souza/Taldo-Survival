@@ -17,7 +17,7 @@ func _physics_process(delta):
 		"move_left",
 		"move_right",
 		"move_up",
-        "move_down"
+		"move_down"
 	)
 	
 	if direction.y > 0:
@@ -30,6 +30,7 @@ func _physics_process(delta):
 		sprite.play("walk_right")
 	else:
 		sprite.stop()
+		sprite.frame = 0
 
 	velocity = direction * speed
 	move_and_slide()
@@ -38,7 +39,7 @@ func _physics_process(delta):
 		collect_nearby_resource()
 
 func collect_nearby_resource():
-	var nearest_rock: Node2D = null
+	var nearest_resource: Node2D = null
 	var nearest_distance = 65.0
 
 	for resource in get_tree().get_nodes_in_group("resources"):
@@ -49,15 +50,15 @@ func collect_nearby_resource():
 
 			if distance < nearest_distance:
 				nearest_distance = distance
-				nearest_rock = resource
+				nearest_resource = resource
 
-	if nearest_rock != null:
-		if nearest_rock.has_method("collect"):
-			nearest_rock.collect()
-			stone_count += 1
+	if nearest_resource != null:
+		if nearest_resource.has_method("collect"):
+			var resource_type = nearest_resource.collect()
 
-			stones_changed.emit(stone_count)
-
-			print("Pedras coletadas: ", stone_count)
+			if resource_type == "pedra":
+				stone_count += 1
+				stones_changed.emit(stone_count)
+				print("Pedras coletadas: ", stone_count)
 	else:
 		print("Nenhum recurso próximo!")

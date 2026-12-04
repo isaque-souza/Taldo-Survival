@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://b2l1p5u6aa46l"]
+
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
+[ext_resource type="Script" uid="uid://ki5qlrndirmu" path="res://scenes/world/ground.gd" id="2_0xm2m"]
+[ext_resource type="PackedScene" uid="uid://dt0p53e8ix5mu" path="res://scenes/world/tree.tscn" id="2_h2yge"]
+[ext_resource type="PackedScene" uid="uid://22klg7sr47f6" path="res://scenes/world/bush.tscn" id="4_1bvp3"]
+[ext_resource type="PackedScene" uid="uid://btjvqnid2qbsl" path="res://scenes/world/rock.tscn" id="5_lquwl"]
+[ext_resource type="Script" uid="uid://c1qftafexq7vh" path="res://scenes/ui/hud.gd" id="6_7mycd"]
+
+[node name="Main" type="Node2D" unique_id=133732428]
+
+[node name="World" type="Node2D" parent="." unique_id=666392531]
+
+[node name="Ground" type="Polygon2D" parent="World" unique_id=1976714918]
+script = ExtResource("2_0xm2m")
+
+[node name="Actors" type="Node2D" parent="World" unique_id=1889590131]
+y_sort_enabled = true
+
+[node name="Player" parent="World/Actors" unique_id=1081538307 instance=ExtResource("1_player")]
+position = Vector2(575, 323)
+
+[node name="Tree" parent="World/Actors" unique_id=370292975 instance=ExtResource("2_h2yge")]
+position = Vector2(650, 300)
+
+[node name="Tree2" parent="World/Actors" unique_id=1555062500 instance=ExtResource("2_h2yge")]
+position = Vector2(750, 200)
+
+[node name="Tree3" parent="World/Actors" unique_id=384987897 instance=ExtResource("2_h2yge")]
+position = Vector2(850, 350)
+
+[node name="Tree4" parent="World/Actors" unique_id=430142555 instance=ExtResource("2_h2yge")]
+position = Vector2(450, 15)
+
+[node name="Bush" parent="World/Actors" unique_id=792084079 instance=ExtResource("4_1bvp3")]
+position = Vector2(500, 250)
+
+[node name="Bush2" parent="World/Actors" unique_id=1607756896 instance=ExtResource("4_1bvp3")]
+position = Vector2(800, 400)
+
+[node name="Bush3" parent="World/Actors" unique_id=613708638 instance=ExtResource("4_1bvp3")]
+position = Vector2(350, 500)
+
+[node name="Bush4" parent="World/Actors" unique_id=498462987 instance=ExtResource("4_1bvp3")]
+position = Vector2(950, 150)
+
+[node name="Rock" parent="World/Actors" unique_id=1715212643 instance=ExtResource("5_lquwl")]
+position = Vector2(600, 450)
+
+[node name="Rock2" parent="World/Actors" unique_id=1904511999 instance=ExtResource("5_lquwl")]
+position = Vector2(850, 550)
+
+[node name="Rock3" parent="World/Actors" unique_id=1353532671 instance=ExtResource("5_lquwl")]
+position = Vector2(350, 250)
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1476798556]
+script = ExtResource("6_7mycd")
+
+[node name="StoneLabel" type="Label" parent="HUD" unique_id=147293726]
+offset_left = 30.0
+offset_top = 30.0
+offset_right = 101.0
+offset_bottom = 53.0
+theme_override_font_sizes/font_size = 24
+text = "Pedras: 0"
