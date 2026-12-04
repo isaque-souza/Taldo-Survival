@@ -72,12 +72,12 @@ Setup do repositório:
 
 A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma camada ao mesmo ciclo. Cada versão só começa quando a anterior estiver jogável.
 
-### v0.1 · Sobreviver  ← você está aqui
+### v0.1 · Sobreviver ✓
 - [x] Os 9 passos da seção "Primeiros passos no Godot"
 - [x] Deixar a fome mais lenta (hoje zera em pouco mais de 3 minutos)
-- [ ] Jogar 15 minutos e anotar o que irritou
+- [x] Jogar 15 minutos e anotar o que irritou
 
-### v0.2 · Dia e noite
+### v0.2 · Dia e noite  ← você está aqui
 - [ ] Relógio do jogo com dias contados e escurecer à noite
 - [ ] Dormir só faz sentido à noite (ou com energia baixa)
 - [ ] Salvar e carregar o jogo
