@@ -80,7 +80,7 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 ### v0.2 · Dia e noite  ← você está aqui
 - [x] Relógio do jogo com dias contados e escurecer à noite
 - [x] Dormir só faz sentido à noite (ou com energia baixa)
-- [ ] Salvar e carregar o jogo
+- [x] Salvar e carregar o jogo (salva ao dormir; morrer apaga o save)
 
 ### v0.3 · Conhecimento e ferramentas
 - [ ] Inventário com slots e recursos empilháveis

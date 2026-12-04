@@ -7,6 +7,8 @@ extends StaticBody2D
 func _ready():
 	add_to_group("interactables")
 	Status.desmaiou.connect(_on_desmaiou)
+	if Status.carregou_save:
+		_colocar_player_ao_lado.call_deferred()  # espera a cena terminar de montar
 
 func can_interact() -> bool:
 	return not sleep_screen.sleeping  # não deixa dormir de novo no meio da transição
@@ -40,3 +42,9 @@ func _draw():
 
 	# Cabeceira
 	draw_rect(Rect2(-30, -56, 60, 8), Color("#5C3A20"))
+
+# Partida carregada do save: você acorda ao lado da cama
+func _colocar_player_ao_lado():
+	var player = get_tree().get_first_node_in_group("player")
+	if player:
+		player.global_position = global_position + Vector2(0, 30)

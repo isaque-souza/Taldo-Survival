@@ -19,6 +19,9 @@ const ENERGIA_CANSADO = 20.0  # ...ou se a energia estiver abaixo disso
 const HORA_DESMAIO = 26 * 60  # 2:00 da madrugada do dia seguinte
 const ENERGIA_AO_DESMAIAR = 50.0
 
+# Arquivo de save, na pasta de dados do Godot (user://)
+const SAVE_PATH = "user://save.json"
+
 # Dormir: quanto de fome a noite custa
 const FOME_AO_DORMIR = 20.0
 
@@ -37,12 +40,17 @@ var dia: int = 1
 var hora: float = HORA_ACORDAR
 var morto: bool = false
 var _desmaio_avisado: bool = false
+# true quando a partida veio de um save (o player começa ao lado da cama)
+var carregou_save: bool = false
 
 # Inventário: tipo do recurso -> quantidade
 var recursos: Dictionary = {
 	"madeira": 0,
 	"pedra": 0,
 }
+
+func _ready():
+	carregar()
 
 func _process(delta):
 	if morto:
@@ -63,6 +71,7 @@ func _process(delta):
 func _checar_morte():
 	if fome <= 0.0 and not morto:
 		morto = true
+		apagar_save()  # morreu: a próxima partida começa do zero
 		morreu.emit()
 
 # Tenta gastar energia. Retorna false se não tiver o suficiente.
@@ -106,6 +115,8 @@ func dormir(foi_desmaio: bool = false):
 	hora = HORA_ACORDAR
 	_desmaio_avisado = false
 	_checar_morte()
+	if not morto:
+		salvar()
 
 # Volta tudo ao começo para uma partida nova
 func reiniciar():
@@ -115,6 +126,7 @@ func reiniciar():
 	dia = 1
 	hora = HORA_ACORDAR
 	_desmaio_avisado = false
+	carregou_save = false
 	morto = false
 	for tipo in recursos:
 		recursos[tipo] = 0
@@ -126,3 +138,39 @@ func hora_texto() -> String:
 
 func avisar(texto: String):
 	aviso.emit(texto)
+
+# --- Save ---
+
+func salvar():
+	var dados = {
+		"versao": 1,
+		"dia": dia,
+		"fome": fome,
+		"energia": energia,
+		"dinheiro": dinheiro,
+		"recursos": recursos,
+	}
+	var arquivo = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	arquivo.store_string(JSON.stringify(dados, "\t"))
+
+func carregar():
+	if not FileAccess.file_exists(SAVE_PATH):
+		return
+	var dados = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	if typeof(dados) != TYPE_DICTIONARY:
+		push_warning("Save corrompido, começando do zero")
+		return
+
+	# O JSON guarda todo número como float: int() devolve os inteiros
+	dia = int(dados.get("dia", 1))
+	fome = dados.get("fome", 100.0)
+	energia = dados.get("energia", 100.0)
+	dinheiro = int(dados.get("dinheiro", 0))
+	for tipo in recursos:
+		recursos[tipo] = int(dados.get("recursos", {}).get(tipo, 0))
+	hora = HORA_ACORDAR
+	carregou_save = true
+
+func apagar_save():
+	if FileAccess.file_exists(SAVE_PATH):
+		DirAccess.remove_absolute(SAVE_PATH)
