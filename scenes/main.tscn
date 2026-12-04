@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://22klg7sr47f6" path="res://scenes/world/bush.tscn" id="4_1bvp3"]
 [ext_resource type="PackedScene" uid="uid://btjvqnid2qbsl" path="res://scenes/world/rock.tscn" id="5_lquwl"]
 [ext_resource type="Script" uid="uid://c1qftafexq7vh" path="res://scenes/ui/hud.gd" id="6_7mycd"]
+[ext_resource type="PackedScene" path="res://scenes/world/shop.tscn" id="7_shop"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_fundo"]
 bg_color = Color(0.1, 0.1, 0.1, 0.6)
@@ -73,6 +74,9 @@ position = Vector2(850, 550)
 
 [node name="Rock3" parent="World/Actors" unique_id=1353532671 instance=ExtResource("5_lquwl")]
 position = Vector2(350, 250)
+
+[node name="Shop" parent="World/Actors" instance=ExtResource("7_shop")]
+position = Vector2(400, 380)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1476798556]
 script = ExtResource("6_7mycd")

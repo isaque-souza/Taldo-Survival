@@ -12,12 +12,20 @@ extends StaticBody2D
 var available: bool = true
 
 func _ready():
-	add_to_group("resources")
+	add_to_group("interactables")
 
-func collect() -> String:
+# O player só considera o que está disponível
+func can_interact() -> bool:
+	return available
+
+func interact():
+	if not Status.gastar_energia(energy_cost):
+		print("Cansado demais para coletar!")
+		return
+
+	Status.adicionar_recurso(resource_type, amount)
 	_set_active(false)
 	_respawn()  # sem await: roda em paralelo e a coleta volta na hora
-	return resource_type
 
 func _respawn():
 	await get_tree().create_timer(respawn_time).timeout

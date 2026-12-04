@@ -4,6 +4,12 @@ extends Node
 const FOME_POR_SEGUNDO = 0.5
 const ENERGIA_POR_SEGUNDO = 0.2
 
+# Quanto a loja paga por unidade
+const PRECOS_VENDA = {
+	"madeira": 4,
+	"pedra": 6,
+}
+
 var fome: float = 100.0
 var energia: float = 100.0
 var dinheiro: int = 0
@@ -30,3 +36,22 @@ func gastar_energia(quantidade: float) -> bool:
 
 func adicionar_recurso(tipo: String, quantidade: int = 1):
 	recursos[tipo] = recursos.get(tipo, 0) + quantidade
+
+# Vende todo o inventário. Retorna quanto ganhou.
+func vender_tudo() -> int:
+	var ganho = 0
+	for tipo in recursos:
+		ganho += recursos[tipo] * PRECOS_VENDA.get(tipo, 0)
+		recursos[tipo] = 0
+	dinheiro += ganho
+	return ganho
+
+# Tenta pagar. Retorna false se não tiver dinheiro.
+func gastar_dinheiro(quantidade: int) -> bool:
+	if dinheiro < quantidade:
+		return false
+	dinheiro -= quantidade
+	return true
+
+func comer(quanto_sacia: float):
+	fome = clamp(fome + quanto_sacia, 0.0, 100.0)

@@ -94,7 +94,7 @@ Cada passo termina com algo que você vê funcionando na tela. Só passe para o 
 - [x] **4. Necessidades:** um script global (Autoload) chamado `Status`, com fome e energia de 0 a 100 caindo a cada segundo de jogo.
 - [x] **5. HUD:** um `CanvasLayer` com duas barras (`ProgressBar`) mostrando fome e energia, mais o dinheiro.
 - [x] **6. Árvore:** cena `Arvore` com colisão. Chegou perto e apertou E: ganha madeira, gasta energia, a árvore some e volta depois de um tempo.
-- [ ] **7. Loja:** um balcão no mapa. Apertou E: vende toda a madeira e abre um menu simples para comprar comida.
+- [x] **7. Loja:** um balcão no mapa. Apertou E: vende toda a madeira e abre um menu simples para comprar comida.
 - [ ] **8. Casa:** uma cama. Apertou E: dorme, a energia volta, a fome cai um pouco e começa um novo dia.
 - [ ] **9. Game over:** fome em 0 mostra a tela de fim com o número de dias sobrevividos e um botão de recomeçar.
 

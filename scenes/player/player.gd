@@ -32,29 +32,25 @@ func _physics_process(delta):
 	move_and_slide()
 
 	if Input.is_action_just_pressed("interact"):
-		collect_nearby_resource()
+		interact_with_nearest()
 
-func collect_nearby_resource():
-	var nearest_resource: ResourceNode = null
+# Procura o objeto interagível mais perto (árvore, pedra, loja...)
+# e chama interact() nele. Cada objeto decide o que acontece.
+func interact_with_nearest():
+	var nearest: Node2D = null
 	var nearest_distance = 65.0
 
-	for resource in get_tree().get_nodes_in_group("resources"):
-		if resource is ResourceNode and resource.available:
-			var distance = global_position.distance_to(
-				resource.global_position
-			)
+	for obj in get_tree().get_nodes_in_group("interactables"):
+		if not obj.can_interact():
+			continue
 
-			if distance < nearest_distance:
-				nearest_distance = distance
-				nearest_resource = resource
+		var distance = global_position.distance_to(obj.global_position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest = obj
 
-	if nearest_resource == null:
-		print("Nenhum recurso próximo!")
+	if nearest == null:
+		print("Nada por perto!")
 		return
 
-	if not Status.gastar_energia(nearest_resource.energy_cost):
-		print("Cansado demais para coletar!")
-		return
-
-	var resource_type = nearest_resource.collect()
-	Status.adicionar_recurso(resource_type, nearest_resource.amount)
+	nearest.interact()
