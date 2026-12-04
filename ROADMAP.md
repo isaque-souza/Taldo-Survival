@@ -77,12 +77,12 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 - [x] Deixar a fome mais lenta (hoje zera em pouco mais de 3 minutos)
 - [x] Jogar 15 minutos e anotar o que irritou
 
-### v0.2 · Dia e noite  ← você está aqui
+### v0.2 · Dia e noite ✓
 - [x] Relógio do jogo com dias contados e escurecer à noite
 - [x] Dormir só faz sentido à noite (ou com energia baixa)
 - [x] Salvar e carregar o jogo (salva ao dormir; morrer apaga o save)
 
-### v0.3 · Conhecimento e ferramentas
+### v0.3 · Conhecimento e ferramentas  ← você está aqui
 - [ ] Inventário com slots e recursos empilháveis
 - [ ] Loja de conhecimento: comprar receitas com dinheiro
 - [ ] Bancada para fabricar o que foi aprendido
@@ -128,6 +128,8 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 - [ ] Sede, só se o jogo pedir mais uma necessidade (muitas barras viram manutenção chata)
 - [ ] Bordas do caminho automáticas no TileSet (terrains)
 - [ ] Baú na base para guardar recursos
+- [ ] Plantações: plantar e colher a própria comida; comprar comida vira plano B, não o foco
+- [ ] Cozinhar: ingredientes da plantação e da coleta viram refeições que saciam mais
 - [ ] Fogueira para cozinhar e iluminar a base à noite
 - [ ] Durabilidade moderada das ferramentas, com reparo na base
 - [ ] Ataque pesado gastando energia
