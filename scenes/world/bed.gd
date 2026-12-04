@@ -6,12 +6,20 @@ extends StaticBody2D
 
 func _ready():
 	add_to_group("interactables")
+	Status.desmaiou.connect(_on_desmaiou)
 
 func can_interact() -> bool:
 	return not sleep_screen.sleeping  # não deixa dormir de novo no meio da transição
 
 func interact():
+	if not Status.pode_dormir():
+		Status.avisar("Ainda é cedo para dormir (só depois das 18:00)")
+		return
 	sleep_screen.sleep()
+
+# 2:00 sem dormir: apaga onde estiver e acorda na cama
+func _on_desmaiou():
+	sleep_screen.sleep(true)
 
 func _draw():
 	# Sombra

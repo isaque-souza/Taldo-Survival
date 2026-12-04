@@ -20,7 +20,7 @@ func can_interact() -> bool:
 
 func interact():
 	if not Status.gastar_energia(energy_cost):
-		print("Cansado demais para coletar!")
+		Status.avisar("Cansado demais para coletar!")
 		return
 
 	Status.adicionar_recurso(resource_type, amount)

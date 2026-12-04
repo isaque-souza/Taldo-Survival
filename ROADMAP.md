@@ -79,7 +79,7 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 
 ### v0.2 · Dia e noite  ← você está aqui
 - [x] Relógio do jogo com dias contados e escurecer à noite
-- [ ] Dormir só faz sentido à noite (ou com energia baixa)
+- [x] Dormir só faz sentido à noite (ou com energia baixa)
 - [ ] Salvar e carregar o jogo
 
 ### v0.3 · Conhecimento e ferramentas

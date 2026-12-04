@@ -2,6 +2,10 @@ extends Node
 
 # Avisa quem estiver ouvindo (a tela de game over) que a fome zerou
 signal morreu
+# Passou das 2:00 sem dormir: a cama cuida de levar o player de volta
+signal desmaiou
+# Mensagem curta para mostrar na tela (o HUD escuta)
+signal aviso(texto: String)
 
 # Quanto cai por segundo
 const FOME_POR_SEGUNDO = 0.2  # zera em ~8 min (antes 0.5: ~3 min)
@@ -10,6 +14,10 @@ const ENERGIA_POR_SEGUNDO = 0.2
 # Relógio: quantos minutos do jogo passam a cada segundo real
 const MINUTOS_POR_SEGUNDO = 2.0
 const HORA_ACORDAR = 6 * 60  # 6:00, em minutos
+const HORA_PODE_DORMIR = 18 * 60  # a cama só aceita a partir das 18:00...
+const ENERGIA_CANSADO = 20.0  # ...ou se a energia estiver abaixo disso
+const HORA_DESMAIO = 26 * 60  # 2:00 da madrugada do dia seguinte
+const ENERGIA_AO_DESMAIAR = 50.0
 
 # Dormir: quanto de fome a noite custa
 const FOME_AO_DORMIR = 20.0
@@ -28,6 +36,7 @@ var dia: int = 1
 # (ex.: 1500 = 1:00 da madrugada), até você dormir.
 var hora: float = HORA_ACORDAR
 var morto: bool = false
+var _desmaio_avisado: bool = false
 
 # Inventário: tipo do recurso -> quantidade
 var recursos: Dictionary = {
@@ -46,6 +55,10 @@ func _process(delta):
 	fome = clamp(fome, 0.0, 100.0)
 	energia = clamp(energia, 0.0, 100.0)
 	_checar_morte()
+
+	if hora >= HORA_DESMAIO and not _desmaio_avisado and not morto:
+		_desmaio_avisado = true
+		desmaiou.emit()
 
 func _checar_morte():
 	if fome <= 0.0 and not morto:
@@ -81,12 +94,17 @@ func gastar_dinheiro(quantidade: int) -> bool:
 func comer(quanto_sacia: float):
 	fome = clamp(fome + quanto_sacia, 0.0, 100.0)
 
-# Passa a noite: energia cheia, um pouco mais de fome e começa um novo dia
-func dormir():
-	energia = 100.0
+func pode_dormir() -> bool:
+	return hora >= HORA_PODE_DORMIR or energia < ENERGIA_CANSADO
+
+# Passa a noite: energia cheia (ou só metade, se desmaiou),
+# um pouco mais de fome e começa um novo dia
+func dormir(foi_desmaio: bool = false):
+	energia = ENERGIA_AO_DESMAIAR if foi_desmaio else 100.0
 	fome = clamp(fome - FOME_AO_DORMIR, 0.0, 100.0)
 	dia += 1
 	hora = HORA_ACORDAR
+	_desmaio_avisado = false
 	_checar_morte()
 
 # Volta tudo ao começo para uma partida nova
@@ -96,6 +114,7 @@ func reiniciar():
 	dinheiro = 0
 	dia = 1
 	hora = HORA_ACORDAR
+	_desmaio_avisado = false
 	morto = false
 	for tipo in recursos:
 		recursos[tipo] = 0
@@ -104,3 +123,6 @@ func reiniciar():
 func hora_texto() -> String:
 	var minutos = int(hora) % (24 * 60)
 	return "%02d:%02d" % [minutos / 60, (minutos % 60) / 10 * 10]
+
+func avisar(texto: String):
+	aviso.emit(texto)

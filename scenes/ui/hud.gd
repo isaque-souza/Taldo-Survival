@@ -7,6 +7,24 @@ extends CanvasLayer
 @onready var dinheiro_label: Label = %DinheiroLabel
 @onready var madeira_label: Label = %MadeiraLabel
 @onready var stone_label: Label = %StoneLabel
+@onready var aviso_label: Label = %AvisoLabel
+
+const AVISO_TEMPO = 2.0
+var _aviso_tween: Tween
+
+func _ready():
+	aviso_label.modulate.a = 0.0
+	Status.aviso.connect(_mostrar_aviso)
+
+# Mostra a mensagem, espera um pouco e some devagar
+func _mostrar_aviso(texto: String):
+	aviso_label.text = texto
+	aviso_label.modulate.a = 1.0
+	if _aviso_tween:
+		_aviso_tween.kill()  # aviso novo substitui o anterior
+	_aviso_tween = create_tween()
+	_aviso_tween.tween_interval(AVISO_TEMPO)
+	_aviso_tween.tween_property(aviso_label, "modulate:a", 0.0, 0.5)
 
 func _process(_delta):
 	# Lê o Status (autoload) todo frame e atualiza a tela
