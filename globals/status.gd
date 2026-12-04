@@ -7,6 +7,10 @@ signal morreu
 const FOME_POR_SEGUNDO = 0.2  # zera em ~8 min (antes 0.5: ~3 min)
 const ENERGIA_POR_SEGUNDO = 0.2
 
+# Relógio: quantos minutos do jogo passam a cada segundo real
+const MINUTOS_POR_SEGUNDO = 2.0
+const HORA_ACORDAR = 6 * 60  # 6:00, em minutos
+
 # Dormir: quanto de fome a noite custa
 const FOME_AO_DORMIR = 20.0
 
@@ -20,6 +24,9 @@ var fome: float = 100.0
 var energia: float = 100.0
 var dinheiro: int = 0
 var dia: int = 1
+# Minutos desde a meia-noite do dia atual. Passa de 1440 depois da meia-noite
+# (ex.: 1500 = 1:00 da madrugada), até você dormir.
+var hora: float = HORA_ACORDAR
 var morto: bool = false
 
 # Inventário: tipo do recurso -> quantidade
@@ -32,6 +39,7 @@ func _process(delta):
 	if morto:
 		return
 
+	hora += MINUTOS_POR_SEGUNDO * delta
 	fome -= FOME_POR_SEGUNDO * delta
 	energia -= ENERGIA_POR_SEGUNDO * delta
 
@@ -78,6 +86,7 @@ func dormir():
 	energia = 100.0
 	fome = clamp(fome - FOME_AO_DORMIR, 0.0, 100.0)
 	dia += 1
+	hora = HORA_ACORDAR
 	_checar_morte()
 
 # Volta tudo ao começo para uma partida nova
@@ -86,6 +95,12 @@ func reiniciar():
 	energia = 100.0
 	dinheiro = 0
 	dia = 1
+	hora = HORA_ACORDAR
 	morto = false
 	for tipo in recursos:
 		recursos[tipo] = 0
+
+# Hora no formato "06:00", de 10 em 10 minutos como num relógio de jogo
+func hora_texto() -> String:
+	var minutos = int(hora) % (24 * 60)
+	return "%02d:%02d" % [minutos / 60, (minutos % 60) / 10 * 10]
