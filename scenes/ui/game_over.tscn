@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/game_over.gd" id="1_gameover"]
+
+[node name="GameOver" type="CanvasLayer"]
+process_mode = 3
+layer = 30
+script = ExtResource("1_gameover")
+
+[node name="Fundo" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0, 0, 0.85)
+
+[node name="Centro" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Lista" type="VBoxContainer" parent="Centro"]
+theme_override_constants/separation = 16
+
+[node name="Titulo" type="Label" parent="Centro/Lista"]
+theme_override_colors/font_color = Color(0.9, 0.3, 0.25, 1)
+theme_override_font_sizes/font_size = 56
+text = "Você morreu de fome"
+horizontal_alignment = 1
+
+[node name="DiasLabel" type="Label" parent="Centro/Lista"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 28
+text = "Você sobreviveu 0 dias."
+horizontal_alignment = 1
+
+[node name="RecomecarButton" type="Button" parent="Centro/Lista"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 50)
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 24
+text = "Recomeçar"

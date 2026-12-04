@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://c1qftafexq7vh" path="res://scenes/ui/hud.gd" id="6_7mycd"]
 [ext_resource type="PackedScene" path="res://scenes/world/shop.tscn" id="7_shop"]
 [ext_resource type="PackedScene" path="res://scenes/world/bed.tscn" id="8_bed"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_over.tscn" id="9_gameover"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_fundo"]
 bg_color = Color(0.1, 0.1, 0.1, 0.6)
@@ -145,3 +146,5 @@ text = "Madeira: 0"
 unique_name_in_owner = true
 theme_override_font_sizes/font_size = 22
 text = "Pedras: 0"
+
+[node name="GameOver" parent="." instance=ExtResource("9_gameover")]

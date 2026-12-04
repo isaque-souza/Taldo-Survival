@@ -96,7 +96,7 @@ Cada passo termina com algo que você vê funcionando na tela. Só passe para o 
 - [x] **6. Árvore:** cena `Arvore` com colisão. Chegou perto e apertou E: ganha madeira, gasta energia, a árvore some e volta depois de um tempo.
 - [x] **7. Loja:** um balcão no mapa. Apertou E: vende toda a madeira e abre um menu simples para comprar comida.
 - [x] **8. Casa:** uma cama. Apertou E: dorme, a energia volta, a fome cai um pouco e começa um novo dia.
-- [ ] **9. Game over:** fome em 0 mostra a tela de fim com o número de dias sobrevividos e um botão de recomeçar.
+- [x] **9. Game over:** fome em 0 mostra a tela de fim com o número de dias sobrevividos e um botão de recomeçar.
 
 > **Dica de aprendizado:** escreva você mesmo os passos 1 e 2, seguindo a documentação oficial do Godot ("Your first 2D game"). Use o Claude Code para revisar e explicar, não para escrever tudo. Do passo 3 em diante, vá dosando.
 

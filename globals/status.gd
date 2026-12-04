@@ -1,5 +1,8 @@
 extends Node
 
+# Avisa quem estiver ouvindo (a tela de game over) que a fome zerou
+signal morreu
+
 # Quanto cai por segundo
 const FOME_POR_SEGUNDO = 0.5
 const ENERGIA_POR_SEGUNDO = 0.2
@@ -17,6 +20,7 @@ var fome: float = 100.0
 var energia: float = 100.0
 var dinheiro: int = 0
 var dia: int = 1
+var morto: bool = false
 
 # Inventário: tipo do recurso -> quantidade
 var recursos: Dictionary = {
@@ -25,11 +29,20 @@ var recursos: Dictionary = {
 }
 
 func _process(delta):
+	if morto:
+		return
+
 	fome -= FOME_POR_SEGUNDO * delta
 	energia -= ENERGIA_POR_SEGUNDO * delta
 
 	fome = clamp(fome, 0.0, 100.0)
 	energia = clamp(energia, 0.0, 100.0)
+	_checar_morte()
+
+func _checar_morte():
+	if fome <= 0.0 and not morto:
+		morto = true
+		morreu.emit()
 
 # Tenta gastar energia. Retorna false se não tiver o suficiente.
 func gastar_energia(quantidade: float) -> bool:
@@ -65,3 +78,14 @@ func dormir():
 	energia = 100.0
 	fome = clamp(fome - FOME_AO_DORMIR, 0.0, 100.0)
 	dia += 1
+	_checar_morte()
+
+# Volta tudo ao começo para uma partida nova
+func reiniciar():
+	fome = 100.0
+	energia = 100.0
+	dinheiro = 0
+	dia = 1
+	morto = false
+	for tipo in recursos:
+		recursos[tipo] = 0

@@ -30,6 +30,12 @@ func sleep():
 
 	# No escuro: passa a noite e mostra o dia novo
 	Status.dormir()
+	if Status.morto:
+		# Morreu de fome durante a noite: a tela de game over assume daqui
+		hide()
+		sleeping = false
+		return
+
 	dia_label.text = "Dia %d" % Status.dia
 	tween = create_tween()
 	tween.tween_property(dia_label, "modulate:a", 1.0, 0.3)
