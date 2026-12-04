@@ -1,22 +1,52 @@
-# Jogo de sobrevivência 2D — plano do projeto
+# Taldo Survival — plano do projeto
 
-_4 de dez. de 2026_
+_Criado em 4 de dez. de 2026 · revisado em 4 de dez. de 2026, depois da v0.1_
 
 ## Conceito
 
-Um jogo 2D visto de cima em que você começa sem nada e precisa sobreviver e subir na vida ao mesmo tempo. A graça está no aperto: trabalhar demais te deixa exausto, trabalhar de menos te deixa sem comida.
+Um jogo 2D visto de cima em que você começa sem nada e precisa sobreviver e subir na vida ao mesmo tempo. A graça está no aperto: cada moeda vai para **sobreviver hoje** (comida) ou para **investir no amanhã** (conhecimento). Gastar tudo em comida te deixa preso; investir demais te deixa com fome.
 
-Referências: Stardew Valley (andar pelo mapa, rotina diária), Minecraft (coletar e sobreviver), BitLife (subir na vida).
+O dinheiro compra **conhecimento**: aprender a fabricar ferramentas melhores, construir máquinas e abrir empresas. As ferramentas destravam **serviços rápidos** pela cidade (capinar um lote exige foice, fazer entrega exige transporte) e regiões novas do mapa, mais perigosas e com recursos mais valiosos. A meta de longo prazo é ter empresas próprias e vencer na vida.
+
+Referências: Stardew Valley (andar pelo mapa, rotina diária), Minecraft e Don't Starve (coletar, sobreviver, explorar), BitLife (subir na vida).
 
 O ciclo principal, que todo o resto do jogo alimenta:
 
-1. **Sobreviver:** fome, sede e energia caem com o tempo. Se a fome zerar, é game over.
-2. **Trabalhar:** coletar recursos ou cumprir um turno num emprego. Gasta energia e horas do dia.
-3. **Ganhar:** vender o que coletou ou receber o salário.
-4. **Gastar:** comida, um lugar para dormir, ferramentas.
-5. **Progredir:** ferramentas melhores e estudo destravam trabalhos que pagam mais. A meta de longo prazo é casa própria e um negócio próprio.
+1. **Sobreviver:** fome e energia caem com o tempo. A fome precisa ter ritmo, não virar uma barra que você fica reabastecendo o tempo todo.
+2. **Trabalhar:** coletar recursos ou fazer serviços rápidos na cidade. Gasta energia e horas do dia.
+3. **Ganhar:** vender o que coletou ou receber pelo serviço.
+4. **Investir:** comprar conhecimento, que destrava ferramentas, máquinas e empresas.
+5. **Progredir:** ferramentas melhores rendem mais, abrem serviços que pagam mais e dão acesso a regiões novas. Empresas geram dinheiro enquanto você faz outras coisas.
 
-**Nome:** ainda em aberto. Dá para decidir depois que a v0.1 estiver jogável.
+### Como biomas, mobs e chefes se encaixam
+
+**Cada bioma é um degrau econômico.** O jogador explora porque lá está o recurso que alimenta o próximo conhecimento, serviço ou empresa.
+
+- **Mobs** guardam os recursos bons e deixam a viagem arriscada. À noite aparecem mais.
+- **Chefes** são porteiros: vencer um abre uma região ou um mercado novo, não só dá loot. Você se prepara comprando conhecimento de arma e armadura.
+- **Combate também é serviço:** limpar um lote infestado de slimes paga e exige arma; uma entrega na vila do outro lado da floresta passa por perigo.
+- **Empresas fecham o ciclo:** cada uma precisa de uma licença (comprada como conhecimento), de matéria-prima de um bioma e de funcionários.
+
+| Região | Recursos | Mobs | Chefe | O que destrava |
+|---|---|---|---|---|
+| Cidade | — | nenhum (zona segura) | — | Lojas, conhecimento, serviços |
+| Floresta | Madeira, frutas, fibra | Slimes; lobos à noite | Raiz Antiga, que bloqueia a passagem | Serraria; acesso às colinas |
+| Colinas e mina | Pedra boa, minério | Morcegos, esqueletos | Guardião da Mina | Fornalha; empresa de mineração |
+| Montanha | Ferro, gemas | Mobs de gelo | Chefe final | Ferraria; ferramentas de topo |
+
+_Os nomes de chefes e regiões são provisórios._
+
+### Exemplos de conhecimento
+
+| Conhecimento | Custa | Destrava | Efeito |
+|---|---|---|---|
+| Foice | $25 | Fabricar a foice | Serviço de capinar lote |
+| Machado de pedra | $40 | Fabricar com 5 madeiras e 3 pedras | Árvore rende 2× e gasta metade da energia |
+| Picareta | $80 | Fabricar a picareta | Minerar minério, que vale mais na loja |
+| Serraria | $150 | Construir a máquina | Madeira vira tábua, que vale 3× mais |
+| Fornalha | $250 | Construir a máquina | Minério vira lingote, para ferramentas melhores |
+
+_Preços e efeitos são pontos de partida para testar, não valores finais._
 
 ## Ferramentas e setup
 
@@ -44,44 +74,66 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 
 ### v0.1 · Sobreviver  ← você está aqui
 - [x] Os 9 passos da seção "Primeiros passos no Godot"
+- [ ] Deixar a fome mais lenta (hoje zera em pouco mais de 3 minutos)
 - [ ] Jogar 15 minutos e anotar o que irritou
 
 ### v0.2 · Dia e noite
 - [ ] Relógio do jogo com dias contados e escurecer à noite
-- [ ] Sede, com água para comprar ou pegar num rio
+- [ ] Dormir só faz sentido à noite (ou com energia baixa)
 - [ ] Salvar e carregar o jogo
 
-### v0.3 · Ferramentas e recursos
-- [ ] Inventário simples
-- [ ] Machado e picareta: rendem mais e gastam menos energia
-- [ ] Pedra, minério e pesca, cada um com preço de venda
+### v0.3 · Conhecimento e ferramentas
+- [ ] Inventário com slots e recursos empilháveis
+- [ ] Loja de conhecimento: comprar receitas com dinheiro
+- [ ] Bancada para fabricar o que foi aprendido
+- [ ] Foice, machado e picareta: rendem mais e gastam menos energia
 - [ ] Mandar para um ou dois amigos testarem
 
-### v0.4 · Empregos
-- [ ] Primeiro emprego com horário de entrada e salário por turno
-- [ ] Faltar ou chegar atrasado tem consequência
-- [ ] Dois ou três empregos com exigências diferentes
+### v0.4 · Serviços rápidos
+- [ ] Quadro de serviços na cidade, com pagamento por serviço
+- [ ] Capinar um lote (exige foice)
+- [ ] Fazer entregas (exige meio de transporte)
+- [ ] Serviços novos aparecem conforme você aprende mais coisas
 
-### v0.5 · Estudo e carreira
-- [ ] Cursos que custam dinheiro e tempo
-- [ ] Curso concluído destrava emprego melhor
+### v0.5 · Perigo
+- [ ] Vida e combate básico: ataque, esquiva, knockback, invulnerabilidade curta ao levar dano
+- [ ] Slimes na floresta, mais numerosos à noite; mobs param de perseguir longe do território
+- [ ] Conhecimento de arma e serviço de limpar praga
+- [ ] Morte menos punitiva: volta na cama e perde o que carregava, numa mochila que dá para recuperar
 
-### v0.6 · Moradia
-- [ ] Aluguel mensal; atrasar tem consequência
+### v0.6 · Primeiro chefe
+- [ ] Raiz Antiga bloqueia a passagem para as colinas
+- [ ] Vencer abre as colinas e a mina: minério e fornalha
+
+### v0.7 · Primeira empresa
+- [ ] Licença de serraria como conhecimento
+- [ ] Contratar um funcionário; a empresa gera dinheiro enquanto você faz outras coisas
+
+### v0.8 · Moradia
+- [ ] Aluguel; atrasar tem consequência
 - [ ] Comprar casa própria como grande meta
-
-### v0.7 · Negócio próprio
-- [ ] Abrir uma loja que gera dinheiro enquanto você faz outras coisas
-- [ ] Contratar um funcionário
 
 ### v1.0 · Lançamento
 - [ ] Menu inicial, tela de pausa e configurações
 - [ ] Arte própria ou pacote de sprites consistente
-- [ ] Balanceamento: jogar várias partidas do zero até a casa própria
+- [ ] Balanceamento: jogar várias partidas do zero até a primeira empresa
 - [ ] Exportar para Mac e Windows e mandar para os amigos
 
+### Depois do 1.0
+- [ ] Montanha, Guardião da Mina e chefe final
+- [ ] Mais empresas (mineradora, ferraria)
+- [ ] Mais biomas: pântano, deserto, ruínas
+
 ### Ideias para depois
-- [ ] (anote aqui o que aparecer no meio do caminho)
+- [ ] Sede, só se o jogo pedir mais uma necessidade (muitas barras viram manutenção chata)
+- [ ] Bordas do caminho automáticas no TileSet (terrains)
+- [ ] Baú na base para guardar recursos
+- [ ] Fogueira para cozinhar e iluminar a base à noite
+- [ ] Durabilidade moderada das ferramentas, com reparo na base
+- [ ] Ataque pesado gastando energia
+- [ ] Peso no inventário, se o limite de slots não bastar
+- [ ] Recursos raros longe da base, para incentivar exploração
+- [ ] Cada região com clima próprio (luz, música, vegetação) para o jogador sentir que entrou em área perigosa
 
 ## Primeiros passos no Godot (rumo à v0.1)
 
