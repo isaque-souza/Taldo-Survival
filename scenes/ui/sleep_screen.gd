@@ -1,0 +1,47 @@
+extends CanvasLayer
+
+# Transição de dormir: escurece, mostra o novo dia e clareia de novo
+
+const FADE_TEMPO = 0.6
+const ESPERA_NO_ESCURO = 1.0
+
+@onready var fundo: ColorRect = %Fundo
+@onready var dia_label: Label = %DiaLabel
+
+var sleeping: bool = false
+
+func _ready():
+	hide()
+
+func sleep():
+	if sleeping:
+		return
+	sleeping = true
+	get_tree().paused = true  # o mundo para enquanto dorme
+
+	fundo.modulate.a = 0.0
+	dia_label.modulate.a = 0.0
+	show()
+
+	# Escurece a tela
+	var tween = create_tween()
+	tween.tween_property(fundo, "modulate:a", 1.0, FADE_TEMPO)
+	await tween.finished
+
+	# No escuro: passa a noite e mostra o dia novo
+	Status.dormir()
+	dia_label.text = "Dia %d" % Status.dia
+	tween = create_tween()
+	tween.tween_property(dia_label, "modulate:a", 1.0, 0.3)
+	await get_tree().create_timer(ESPERA_NO_ESCURO).timeout
+
+	# Clareia
+	tween = create_tween()
+	tween.set_parallel()
+	tween.tween_property(fundo, "modulate:a", 0.0, FADE_TEMPO)
+	tween.tween_property(dia_label, "modulate:a", 0.0, FADE_TEMPO)
+	await tween.finished
+
+	hide()
+	get_tree().paused = false
+	sleeping = false

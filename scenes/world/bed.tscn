@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/world/bed.gd" id="1_bed"]
+[ext_resource type="PackedScene" path="res://scenes/ui/sleep_screen.tscn" id="2_sleep"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cama"]
+size = Vector2(56, 24)
+
+[node name="Bed" type="StaticBody2D"]
+script = ExtResource("1_bed")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -14)
+shape = SubResource("RectangleShape2D_cama")
+
+[node name="SleepScreen" parent="." instance=ExtResource("2_sleep")]

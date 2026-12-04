@@ -4,6 +4,9 @@ extends Node
 const FOME_POR_SEGUNDO = 0.5
 const ENERGIA_POR_SEGUNDO = 0.2
 
+# Dormir: quanto de fome a noite custa
+const FOME_AO_DORMIR = 20.0
+
 # Quanto a loja paga por unidade
 const PRECOS_VENDA = {
 	"madeira": 4,
@@ -13,6 +16,7 @@ const PRECOS_VENDA = {
 var fome: float = 100.0
 var energia: float = 100.0
 var dinheiro: int = 0
+var dia: int = 1
 
 # Inventário: tipo do recurso -> quantidade
 var recursos: Dictionary = {
@@ -55,3 +59,9 @@ func gastar_dinheiro(quantidade: int) -> bool:
 
 func comer(quanto_sacia: float):
 	fome = clamp(fome + quanto_sacia, 0.0, 100.0)
+
+# Passa a noite: energia cheia, um pouco mais de fome e começa um novo dia
+func dormir():
+	energia = 100.0
+	fome = clamp(fome - FOME_AO_DORMIR, 0.0, 100.0)
+	dia += 1
