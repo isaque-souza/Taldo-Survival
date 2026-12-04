@@ -43,7 +43,7 @@ Setup do repositório:
 A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma camada ao mesmo ciclo. Cada versão só começa quando a anterior estiver jogável.
 
 ### v0.1 · Sobreviver  ← você está aqui
-- [ ] Os 9 passos da seção "Primeiros passos no Godot"
+- [x] Os 9 passos da seção "Primeiros passos no Godot"
 - [ ] Jogar 15 minutos e anotar o que irritou
 
 ### v0.2 · Dia e noite
@@ -89,8 +89,7 @@ Cada passo termina com algo que você vê funcionando na tela. Só passe para o 
 
 - [x] **1. Hello world:** crie uma cena `Main` com um `Node2D` e aperte play. Janela abrindo = setup ok.
 - [x] **2. Personagem andando:** cena `Player` com `CharacterBody2D`, um `Sprite2D` e um `CollisionShape2D`. Script com movimento nas 4 direções (setas ou WASD).
-- [ ] **3. Mapa:** um `TileMapLayer` com grama e caminho, usando um tileset do Kenney. Câmera seguindo o player (`Camera2D` como filha dele).
-  - _Parcial: câmera ok; o chão ainda é um `Polygon2D` liso, falta o `TileMapLayer`._
+- [x] **3. Mapa:** um `TileMapLayer` com grama e caminho, usando um tileset do Kenney. Câmera seguindo o player (`Camera2D` como filha dele).
 - [x] **4. Necessidades:** um script global (Autoload) chamado `Status`, com fome e energia de 0 a 100 caindo a cada segundo de jogo.
 - [x] **5. HUD:** um `CanvasLayer` com duas barras (`ProgressBar`) mostrando fome e energia, mais o dinheiro.
 - [x] **6. Árvore:** cena `Arvore` com colisão. Chegou perto e apertou E: ganha madeira, gasta energia, a árvore some e volta depois de um tempo.
