@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://btjvqnid2qbsl"]
+
+[ext_resource type="Script" uid="uid://b0cjrpijbf8wj" path="res://rock.gd" id="1_6r1ml"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_4ghg6"]
+radius = 17.0
+
+[node name="Rock" type="StaticBody2D" unique_id=1715212643]
+script = ExtResource("1_6r1ml")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1449509374]
+position = Vector2(0, -5)
+shape = SubResource("CircleShape2D_4ghg6")

@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://dt0p53e8ix5mu"]
+
+[ext_resource type="Script" uid="uid://ctpt7hennc11n" path="res://tree.gd" id="1_nbyt5"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_dn7q5"]
+radius = 14.0
+
+[node name="Tree" type="StaticBody2D" unique_id=962920854]
+script = ExtResource("1_nbyt5")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1297679118]
+position = Vector2(0, -14)
+shape = SubResource("CircleShape2D_dn7q5")
