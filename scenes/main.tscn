@@ -123,6 +123,11 @@ unique_name_in_owner = true
 theme_override_font_sizes/font_size = 22
 text = "Dinheiro: $0"
 
+[node name="MadeiraLabel" type="Label" parent="HUD/Painel"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 22
+text = "Madeira: 0"
+
 [node name="StoneLabel" type="Label" parent="HUD/Painel"]
 unique_name_in_owner = true
 theme_override_font_sizes/font_size = 22

@@ -1,11 +1,4 @@
-
-extends StaticBody2D
-
-# O que este recurso dá quando coletado
-@export var resource_type: String = "pedra"
-
-func _ready():
-	add_to_group("resources")
+extends ResourceNode
 
 func _draw():
 	# Sombra
@@ -54,7 +47,3 @@ func _draw():
 		Color("#596366"),
 		3.0
 	)
-
-func collect() -> String:
-	queue_free()
-	return resource_type

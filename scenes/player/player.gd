@@ -1,13 +1,9 @@
 
 extends CharacterBody2D
 
-signal stones_changed(amount: int)
-
 @export var speed: float = 200.0
 
 @onready var sprite: AnimatedSprite2D = $Sprite
-
-var stone_count: int = 0
 
 func _ready():
 	add_to_group("player")
@@ -39,11 +35,11 @@ func _physics_process(delta):
 		collect_nearby_resource()
 
 func collect_nearby_resource():
-	var nearest_resource: Node2D = null
+	var nearest_resource: ResourceNode = null
 	var nearest_distance = 65.0
 
 	for resource in get_tree().get_nodes_in_group("resources"):
-		if resource is Node2D:
+		if resource is ResourceNode and resource.available:
 			var distance = global_position.distance_to(
 				resource.global_position
 			)
@@ -52,13 +48,13 @@ func collect_nearby_resource():
 				nearest_distance = distance
 				nearest_resource = resource
 
-	if nearest_resource != null:
-		if nearest_resource.has_method("collect"):
-			var resource_type = nearest_resource.collect()
-
-			if resource_type == "pedra":
-				stone_count += 1
-				stones_changed.emit(stone_count)
-				print("Pedras coletadas: ", stone_count)
-	else:
+	if nearest_resource == null:
 		print("Nenhum recurso próximo!")
+		return
+
+	if not Status.gastar_energia(nearest_resource.energy_cost):
+		print("Cansado demais para coletar!")
+		return
+
+	var resource_type = nearest_resource.collect()
+	Status.adicionar_recurso(resource_type, nearest_resource.amount)

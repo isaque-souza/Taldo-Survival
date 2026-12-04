@@ -7,6 +7,9 @@ radius = 14.0
 
 [node name="Tree" type="StaticBody2D" unique_id=962920854]
 script = ExtResource("1_nbyt5")
+resource_type = "madeira"
+energy_cost = 8.0
+respawn_time = 30.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1297679118]
 position = Vector2(0, -14)

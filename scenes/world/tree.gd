@@ -1,5 +1,4 @@
-
-extends StaticBody2D
+extends ResourceNode
 
 func _draw():
 	# Tronco
