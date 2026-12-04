@@ -7,6 +7,27 @@
 [ext_resource type="PackedScene" uid="uid://btjvqnid2qbsl" path="res://scenes/world/rock.tscn" id="5_lquwl"]
 [ext_resource type="Script" uid="uid://c1qftafexq7vh" path="res://scenes/ui/hud.gd" id="6_7mycd"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBox_fundo"]
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_fome"]
+bg_color = Color(0.85, 0.45, 0.2, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_energia"]
+bg_color = Color(0.95, 0.8, 0.25, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [node name="Main" type="Node2D" unique_id=133732428]
 
 [node name="World" type="Node2D" parent="." unique_id=666392531]
@@ -56,10 +77,53 @@ position = Vector2(350, 250)
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1476798556]
 script = ExtResource("6_7mycd")
 
-[node name="StoneLabel" type="Label" parent="HUD" unique_id=147293726]
-offset_left = 30.0
-offset_top = 30.0
-offset_right = 101.0
-offset_bottom = 53.0
-theme_override_font_sizes/font_size = 24
+[node name="Painel" type="VBoxContainer" parent="HUD"]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 320.0
+offset_bottom = 180.0
+theme_override_constants/separation = 6
+
+[node name="FomeLinha" type="HBoxContainer" parent="HUD/Painel"]
+theme_override_constants/separation = 10
+
+[node name="FomeTexto" type="Label" parent="HUD/Painel/FomeLinha"]
+custom_minimum_size = Vector2(100, 0)
+theme_override_font_sizes/font_size = 22
+text = "Fome"
+
+[node name="FomeBar" type="ProgressBar" parent="HUD/Painel/FomeLinha"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 22)
+size_flags_vertical = 4
+theme_override_styles/background = SubResource("StyleBox_fundo")
+theme_override_styles/fill = SubResource("StyleBox_fome")
+value = 100.0
+show_percentage = false
+
+[node name="EnergiaLinha" type="HBoxContainer" parent="HUD/Painel"]
+theme_override_constants/separation = 10
+
+[node name="EnergiaTexto" type="Label" parent="HUD/Painel/EnergiaLinha"]
+custom_minimum_size = Vector2(100, 0)
+theme_override_font_sizes/font_size = 22
+text = "Energia"
+
+[node name="EnergiaBar" type="ProgressBar" parent="HUD/Painel/EnergiaLinha"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 22)
+size_flags_vertical = 4
+theme_override_styles/background = SubResource("StyleBox_fundo")
+theme_override_styles/fill = SubResource("StyleBox_energia")
+value = 100.0
+show_percentage = false
+
+[node name="DinheiroLabel" type="Label" parent="HUD/Painel"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 22
+text = "Dinheiro: $0"
+
+[node name="StoneLabel" type="Label" parent="HUD/Painel"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 22
 text = "Pedras: 0"

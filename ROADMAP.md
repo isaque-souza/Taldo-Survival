@@ -91,8 +91,8 @@ Cada passo termina com algo que você vê funcionando na tela. Só passe para o 
 - [x] **2. Personagem andando:** cena `Player` com `CharacterBody2D`, um `Sprite2D` e um `CollisionShape2D`. Script com movimento nas 4 direções (setas ou WASD).
 - [ ] **3. Mapa:** um `TileMapLayer` com grama e caminho, usando um tileset do Kenney. Câmera seguindo o player (`Camera2D` como filha dele).
   - _Parcial: câmera ok; o chão ainda é um `Polygon2D` liso, falta o `TileMapLayer`._
-- [ ] **4. Necessidades:** um script global (Autoload) chamado `Status`, com fome e energia de 0 a 100 caindo a cada segundo de jogo.
-- [ ] **5. HUD:** um `CanvasLayer` com duas barras (`ProgressBar`) mostrando fome e energia, mais o dinheiro.
+- [x] **4. Necessidades:** um script global (Autoload) chamado `Status`, com fome e energia de 0 a 100 caindo a cada segundo de jogo.
+- [x] **5. HUD:** um `CanvasLayer` com duas barras (`ProgressBar`) mostrando fome e energia, mais o dinheiro.
 - [ ] **6. Árvore:** cena `Arvore` com colisão. Chegou perto e apertou E: ganha madeira, gasta energia, a árvore some e volta depois de um tempo.
   - _Parcial: a coleta funciona com pedras (E perto da pedra, contador no HUD). Falta: árvore dar madeira, gastar energia e o recurso voltar depois._
 - [ ] **7. Loja:** um balcão no mapa. Apertou E: vende toda a madeira e abre um menu simples para comprar comida.
