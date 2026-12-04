@@ -74,7 +74,7 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 
 ### v0.1 · Sobreviver  ← você está aqui
 - [x] Os 9 passos da seção "Primeiros passos no Godot"
-- [ ] Deixar a fome mais lenta (hoje zera em pouco mais de 3 minutos)
+- [x] Deixar a fome mais lenta (hoje zera em pouco mais de 3 minutos)
 - [ ] Jogar 15 minutos e anotar o que irritou
 
 ### v0.2 · Dia e noite

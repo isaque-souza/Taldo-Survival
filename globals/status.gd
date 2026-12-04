@@ -4,7 +4,7 @@ extends Node
 signal morreu
 
 # Quanto cai por segundo
-const FOME_POR_SEGUNDO = 0.5
+const FOME_POR_SEGUNDO = 0.2  # zera em ~8 min (antes 0.5: ~3 min)
 const ENERGIA_POR_SEGUNDO = 0.2
 
 # Dormir: quanto de fome a noite custa
