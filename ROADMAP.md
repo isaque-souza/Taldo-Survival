@@ -90,7 +90,8 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 - [x] Bancada para fabricar o que foi aprendido (mesa de trabalho)
 - [x] Machado de pedra: árvore rende 2× e gasta metade da energia
 - [x] Picareta: pedra rende 2× e minera veios de minério ($15 na loja)
-- [ ] Mandar para um ou dois amigos testarem
+- [x] Playtest com robô (`tools/playtest_bot.gd`) e ajustes: energia cai pouco sozinha, cochilo de dia no lugar de pular o dia, minério a $30
+- [ ] Mandar para um ou dois amigos testarem (adiado)
 
 ### v0.4 · Serviços rápidos
 - [ ] Quadro de serviços na cidade, com pagamento por serviço
@@ -98,6 +99,7 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 - [ ] Capinar um lote (exige foice)
 - [ ] Fazer entregas (exige meio de transporte)
 - [ ] Serviços novos aparecem conforme você aprende mais coisas
+- [ ] Rever o bônus das ferramentas (hoje 4× mais eficientes: ~$280/dia com as duas) quando houver onde gastar; rodar o robô de novo
 
 ### v0.5 · Perigo
 - [ ] Vida e combate básico: ataque, esquiva, knockback, invulnerabilidade curta ao levar dano

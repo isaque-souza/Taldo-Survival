@@ -55,6 +55,42 @@ func sleep(foi_desmaio: bool = false):
 	get_tree().paused = false
 	sleeping = false
 
+# Cochilo de dia: mesma transição, mas o dia continua
+func cochilar():
+	if sleeping:
+		return
+	sleeping = true
+	get_tree().paused = true
+
+	fundo.modulate.a = 0.0
+	dia_label.modulate.a = 0.0
+	show()
+
+	var tween = create_tween()
+	tween.tween_property(fundo, "modulate:a", 1.0, FADE_TEMPO)
+	await tween.finished
+
+	Status.cochilar()
+	if Status.morto:
+		hide()
+		sleeping = false
+		return
+
+	dia_label.text = "Você cochilou...\n\n%s" % Status.hora_texto()
+	tween = create_tween()
+	tween.tween_property(dia_label, "modulate:a", 1.0, 0.3)
+	await get_tree().create_timer(ESPERA_NO_ESCURO).timeout
+
+	tween = create_tween()
+	tween.set_parallel()
+	tween.tween_property(fundo, "modulate:a", 0.0, FADE_TEMPO)
+	tween.tween_property(dia_label, "modulate:a", 0.0, FADE_TEMPO)
+	await tween.finished
+
+	hide()
+	get_tree().paused = false
+	sleeping = false
+
 func _levar_player_para_cama():
 	var player = get_tree().get_first_node_in_group("player")
 	if player:

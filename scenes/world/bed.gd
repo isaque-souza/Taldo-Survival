@@ -1,6 +1,7 @@
 extends StaticBody2D
 
-# Cama: F perto dela dorme, recupera a energia e começa um novo dia
+# Cama: F perto dela dorme (depois das 18:00) e começa um novo dia.
+# De dia, com pouca energia, dá para cochilar algumas horas.
 
 @onready var sleep_screen = $SleepScreen
 
@@ -14,10 +15,12 @@ func can_interact() -> bool:
 	return not sleep_screen.sleeping  # não deixa dormir de novo no meio da transição
 
 func interact():
-	if not Status.pode_dormir():
+	if Status.pode_dormir():
+		sleep_screen.sleep()
+	elif Status.pode_cochilar():
+		sleep_screen.cochilar()
+	else:
 		Status.avisar("Ainda é cedo para dormir (só depois das 18:00)")
-		return
-	sleep_screen.sleep()
 
 # 2:00 sem dormir: apaga onde estiver e acorda na cama
 func _on_desmaiou():

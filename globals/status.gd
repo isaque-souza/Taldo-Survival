@@ -9,13 +9,20 @@ signal aviso(texto: String)
 
 # Quanto cai por segundo
 const FOME_POR_SEGUNDO = 0.2  # zera em ~8 min (antes 0.5: ~3 min)
-const ENERGIA_POR_SEGUNDO = 0.2
+# Energia cai pouco sozinha: quem gasta é o trabalho (coletar). Antes era 0.2
+# e a energia acabava por volta das 7h, deixando o resto do dia sem nada a fazer.
+const ENERGIA_POR_SEGUNDO = 0.03
 
 # Relógio: quantos minutos do jogo passam a cada segundo real
 const MINUTOS_POR_SEGUNDO = 2.0
 const HORA_ACORDAR = 6 * 60  # 6:00, em minutos
-const HORA_PODE_DORMIR = 18 * 60  # a cama só aceita a partir das 18:00...
-const ENERGIA_CANSADO = 20.0  # ...ou se a energia estiver abaixo disso
+const HORA_PODE_DORMIR = 18 * 60  # a cama só aceita dormir a noite a partir das 18:00
+# Antes das 18:00, com energia abaixo disso, a cama deixa cochilar:
+# passa algumas horas, recupera parte da energia e o dia continua.
+# (Antes dava para dormir de manhã e pular o dia inteiro gastando pouca fome.)
+const ENERGIA_CANSADO = 20.0
+const COCHILO_HORAS = 4
+const COCHILO_ENERGIA = 30.0
 const HORA_DESMAIO = 26 * 60  # 2:00 da madrugada do dia seguinte
 const ENERGIA_AO_DESMAIAR = 50.0
 
@@ -29,7 +36,7 @@ const FOME_AO_DORMIR = 20.0
 const PRECOS_VENDA = {
 	"madeira": 4,
 	"pedra": 6,
-	"minerio": 15,
+	"minerio": 30,  # vale a viagem e a energia extra do veio
 }
 
 # Nome para mostrar na tela (o id fica sem acento)
@@ -214,7 +221,20 @@ func comer(quanto_sacia: float):
 	fome = clamp(fome + quanto_sacia, 0.0, 100.0)
 
 func pode_dormir() -> bool:
-	return hora >= HORA_PODE_DORMIR or energia < ENERGIA_CANSADO
+	return hora >= HORA_PODE_DORMIR
+
+func pode_cochilar() -> bool:
+	return not pode_dormir() and energia < ENERGIA_CANSADO
+
+# Cochilo: o relógio anda (sem passar das 18:00), a fome cai como se você
+# estivesse acordado nessas horas e a energia sobe um pouco
+func cochilar():
+	var fim = min(hora + COCHILO_HORAS * 60, HORA_PODE_DORMIR)
+	var segundos = (fim - hora) / MINUTOS_POR_SEGUNDO
+	hora = fim
+	fome = clamp(fome - FOME_POR_SEGUNDO * segundos, 0.0, 100.0)
+	energia = clamp(energia + COCHILO_ENERGIA, 0.0, 100.0)
+	_checar_morte()
 
 # Passa a noite: energia cheia (ou só metade, se desmaiou),
 # um pouco mais de fome e começa um novo dia
