@@ -7,6 +7,7 @@ extends CanvasLayer
 @onready var dinheiro_label: Label = %DinheiroLabel
 @onready var madeira_label: Label = %MadeiraLabel
 @onready var stone_label: Label = %StoneLabel
+@onready var minerio_label: Label = %MinerioLabel
 @onready var aviso_label: Label = %AvisoLabel
 @onready var ferramenta_label: Label = %FerramentaLabel
 
@@ -35,6 +36,7 @@ func _process(_delta):
 	dinheiro_label.text = "Dinheiro: $" + str(Status.dinheiro)
 	madeira_label.text = "Madeira: " + str(Status.recursos["madeira"])
 	stone_label.text = "Pedras: " + str(Status.recursos["pedra"])
+	minerio_label.text = "Minério: " + str(Status.recursos["minerio"])
 
 	var nomes = Status.ferramentas.map(func(id): return Status.FERRAMENTAS[id].nome)
 	ferramenta_label.text = "Ferramentas: " + (", ".join(nomes) if nomes else "nenhuma")

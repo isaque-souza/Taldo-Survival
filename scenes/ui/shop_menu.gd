@@ -49,7 +49,7 @@ func _montar_venda():
 		linha.add_theme_constant_override("separation", 6)
 
 		var texto = Label.new()
-		texto.text = "%s: %d  ($%d cada)" % [tipo.capitalize(), tem, Status.PRECOS_VENDA[tipo]]
+		texto.text = "%s: %d  ($%d cada)" % [Status.nome_recurso(tipo), tem, Status.PRECOS_VENDA[tipo]]
 		texto.add_theme_font_size_override("font_size", 18)
 		texto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		linha.add_child(texto)
@@ -70,7 +70,7 @@ func vender(tipo: String, quantidade: int):
 	var antes = Status.recursos.get(tipo, 0)
 	var ganho = Status.vender(tipo, quantidade)
 	var vendidos = antes - Status.recursos.get(tipo, 0)
-	aviso_label.text = "Vendeu %d %s por $%d" % [vendidos, tipo, ganho]
+	aviso_label.text = "Vendeu %d %s por $%d" % [vendidos, Status.nome_recurso(tipo).to_lower(), ganho]
 	_atualizar()
 
 func comprar(comida: Dictionary):

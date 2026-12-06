@@ -11,6 +11,8 @@ extends StaticBody2D
 # Ferramenta que ajuda a coletar (id de Status.FERRAMENTAS). Com ela,
 # rende 2× e gasta metade da energia. Vazio = nenhuma ajuda.
 @export var ferramenta: String = ""
+# true = sem a ferramenta não dá para coletar (ex.: veio de minério sem picareta)
+@export var exige_ferramenta: bool = false
 
 var available: bool = true
 
@@ -22,9 +24,14 @@ func can_interact() -> bool:
 	return available
 
 func interact():
+	var tem = ferramenta != "" and Status.tem_ferramenta(ferramenta)
+	if exige_ferramenta and not tem:
+		Status.avisar("Precisa de: " + Status.FERRAMENTAS[ferramenta].nome)
+		return
+
 	var custo = energy_cost
 	var quantidade = amount
-	if ferramenta != "" and Status.tem_ferramenta(ferramenta):
+	if tem and not exige_ferramenta:  # bônus só onde a ferramenta é opcional
 		custo /= 2.0
 		quantidade *= 2
 

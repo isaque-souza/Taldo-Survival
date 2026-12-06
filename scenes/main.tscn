@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scenes/world/day_night.gd" id="10_daynight"]
 [ext_resource type="PackedScene" path="res://scenes/world/school.tscn" id="11_school"]
 [ext_resource type="Script" path="res://scenes/world/build_mode.gd" id="12_build"]
+[ext_resource type="PackedScene" path="res://scenes/world/ore_vein.tscn" id="13_vein"]
 
 [sub_resource type="Gradient" id="Gradient_dia_noite"]
 offsets = PackedFloat32Array(0, 0.2083, 0.2708, 0.3333, 0.7083, 0.7708, 0.8333, 1)
@@ -96,6 +97,12 @@ position = Vector2(250, 380)
 [node name="School" parent="World/Actors" instance=ExtResource("11_school")]
 position = Vector2(180, 580)
 
+[node name="OreVein" parent="World/Actors" instance=ExtResource("13_vein")]
+position = Vector2(1050, 520)
+
+[node name="OreVein2" parent="World/Actors" instance=ExtResource("13_vein")]
+position = Vector2(1120, 400)
+
 [node name="BuildMode" type="Node2D" parent="World"]
 script = ExtResource("12_build")
 
@@ -166,6 +173,11 @@ text = "Madeira: 0"
 unique_name_in_owner = true
 theme_override_font_sizes/font_size = 22
 text = "Pedras: 0"
+
+[node name="MinerioLabel" type="Label" parent="HUD/Painel"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 22
+text = "Minério: 0"
 
 [node name="FerramentaLabel" type="Label" parent="HUD/Painel"]
 unique_name_in_owner = true

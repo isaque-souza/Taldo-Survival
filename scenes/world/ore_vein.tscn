@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/world/ore_vein.gd" id="1_vein"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_veio"]
+radius = 19.0
+
+[node name="OreVein" type="StaticBody2D"]
+script = ExtResource("1_vein")
+resource_type = "minerio"
+energy_cost = 15.0
+respawn_time = 90.0
+ferramenta = "picareta"
+exige_ferramenta = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -5)
+shape = SubResource("CircleShape2D_veio")

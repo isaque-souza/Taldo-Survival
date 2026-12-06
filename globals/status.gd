@@ -29,6 +29,14 @@ const FOME_AO_DORMIR = 20.0
 const PRECOS_VENDA = {
 	"madeira": 4,
 	"pedra": 6,
+	"minerio": 15,
+}
+
+# Nome para mostrar na tela (o id fica sem acento)
+const NOMES_RECURSOS = {
+	"madeira": "Madeira",
+	"pedra": "Pedra",
+	"minerio": "Minério",
 }
 
 # O que a Escola de Ofícios ensina: id -> nome, preço e o que destrava.
@@ -43,6 +51,11 @@ const CONHECIMENTOS = {
 		"nome": "Machado de pedra",
 		"preco": 40,
 		"descricao": "Fabricar na mesa de trabalho com 5 madeiras e 3 pedras",
+	},
+	"picareta": {
+		"nome": "Picareta",
+		"preco": 80,
+		"descricao": "Fabricar na mesa com 3 madeiras e 6 pedras. Minera minério",
 	},
 }
 
@@ -64,6 +77,11 @@ const FERRAMENTAS = {
 		"custo": {"madeira": 5, "pedra": 3},
 		"efeito": "Árvore rende 2× e gasta metade da energia",
 	},
+	"picareta": {
+		"nome": "Picareta",
+		"custo": {"madeira": 3, "pedra": 6},
+		"efeito": "Pedra rende 2× com metade da energia; minera veios de minério",
+	},
 }
 
 var fome: float = 100.0
@@ -82,6 +100,7 @@ var carregou_save: bool = false
 var recursos: Dictionary = {
 	"madeira": 0,
 	"pedra": 0,
+	"minerio": 0,
 }
 
 # Ids dos conhecimentos já comprados na Escola de Ofícios
@@ -163,8 +182,11 @@ func gastar_recursos(custo: Dictionary) -> bool:
 func custo_texto(custo: Dictionary) -> String:
 	var partes = []
 	for tipo in custo:
-		partes.append("%d %s" % [custo[tipo], tipo])
+		partes.append("%d %s" % [custo[tipo], nome_recurso(tipo).to_lower()])
 	return ", ".join(partes)
+
+func nome_recurso(tipo: String) -> String:
+	return NOMES_RECURSOS.get(tipo, tipo)
 
 func sabe(id: String) -> bool:
 	return id in conhecimentos

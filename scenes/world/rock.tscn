@@ -8,6 +8,7 @@ radius = 17.0
 [node name="Rock" type="StaticBody2D" unique_id=1715212643]
 script = ExtResource("1_6r1ml")
 resource_type = "pedra"
+ferramenta = "picareta"
 energy_cost = 12.0
 respawn_time = 45.0
 
