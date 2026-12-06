@@ -15,13 +15,14 @@ extends SceneTree
 #
 # Simplificações: andar é simulado esperando distância / velocidade e depois
 # reposicionando o player (não desvia de obstáculos). O robô segue sempre a
-# mesma estratégia: mesa -> machado -> picareta -> foice -> juntar dinheiro.
+# mesma estratégia: mesa -> machado -> picareta -> foice -> carroça -> juntar dinheiro.
 # Serviços do quadro: entrega encomendas antes de vender na loja e, com a
-# foice, aceita e faz o capinar lote sempre que aparece.
+# foice, aceita e faz o capinar lote sempre que aparece; com a carroça,
+# faz as entregas (sobe na carroça, vai até a caixa, desce ao voltar).
 
 const VELOCIDADE = 200.0
 const RESERVA_COMIDA = 20  # dinheiro que ele não gasta em conhecimento
-const OBJETIVOS = ["mesa_trabalho", "build_mesa", "machado_pedra", "craft_machado", "picareta", "craft_picareta", "foice", "craft_foice", "juntar_dinheiro"]
+const OBJETIVOS = ["mesa_trabalho", "build_mesa", "machado_pedra", "craft_machado", "picareta", "craft_picareta", "foice", "craft_foice", "carroca", "craft_carroca", "juntar_dinheiro"]
 
 var s  # Status (autoload)
 var main
@@ -111,7 +112,10 @@ func esperar(seg: float):
 		await process_frame
 
 func andar(pos: Vector2):
-	await esperar(player.global_position.distance_to(pos) / VELOCIDADE)
+	var v = VELOCIDADE * (s.VELOCIDADE_CARROCA if s.montado else 1.0)
+	var dist = player.global_position.distance_to(pos)
+	await esperar(dist / v)
+	s.puxar_carroca(dist)
 	player.global_position = pos
 
 func perto_de(n: Node2D) -> Vector2:
@@ -142,11 +146,12 @@ func reserva() -> Dictionary:
 		"craft_machado": return s.FERRAMENTAS.machado_pedra.custo
 		"craft_picareta": return s.FERRAMENTAS.picareta.custo
 		"craft_foice": return s.FERRAMENTAS.foice.custo
+		"craft_carroca": return s.FERRAMENTAS.carroca.custo
 	return {}
 
 func tentar_objetivo():
 	match alvo():
-		"mesa_trabalho", "machado_pedra", "picareta", "foice":
+		"mesa_trabalho", "machado_pedra", "picareta", "foice", "carroca":
 			if s.dinheiro >= s.CONHECIMENTOS[alvo()].preco + RESERVA_COMIDA:
 				await andar(perto_de(school_menu.get_parent()))
 				school_menu.comprar(alvo())
@@ -170,8 +175,9 @@ func tentar_objetivo():
 					avancar("construiu mesa")
 				else:
 					evento("Falhou ao construir: " + build._motivo)
-		"craft_machado", "craft_picareta", "craft_foice":
-			var id = {"craft_machado": "machado_pedra", "craft_picareta": "picareta", "craft_foice": "foice"}[alvo()]
+		"craft_machado", "craft_picareta", "craft_foice", "craft_carroca":
+			var id = {"craft_machado": "machado_pedra", "craft_picareta": "picareta",
+				"craft_foice": "foice", "craft_carroca": "carroca"}[alvo()]
 			if s.tem_recursos(s.FERRAMENTAS[id].custo):
 				await andar(perto_de(mesa))
 				mesa.get_node("CraftMenu").fabricar(id)
@@ -258,6 +264,30 @@ func capinar():
 		tufo.interact()
 		registrar_servico("capinar_lote", antes)
 
+# Com a carroça: pega uma entrega do quadro, vai até a caixa e volta a pé
+func entregar_pacotes():
+	if not s.tem_ferramenta("carroca") or s.servico_ativo != "" or s.energia < 25:
+		return
+	for id in s.servicos_do_dia.duplicate():
+		if s.SERVICOS[id].tipo != "entrega" or s.hora > s.HORA_PODE_DORMIR - 120:
+			continue
+		await andar(perto_de(quadro_menu.get_parent()))
+		quadro_menu.aceitar(id)
+		if s.servico_ativo != id:
+			continue
+		s.montado = true
+		var inicio = s.hora
+		for caixa in get_nodes_in_group("caixas_correio"):
+			if caixa.destino == s.SERVICOS[id].destino:
+				await andar(perto_de(caixa))
+				var antes = s.dinheiro
+				caixa.interact()
+				registrar_servico(id, antes)
+		await andar(perto_de(quadro_menu.get_parent()))
+		s.montado = false
+		evento("Entrega ida e volta: %d min de jogo" % int(s.hora - inicio))
+		return
+
 # ---------- loja ----------
 
 func vender_sobras():
@@ -303,6 +333,7 @@ func jogar_dia():
 		await cuidar_da_fome()
 		await tentar_objetivo()
 		await capinar()
+		await entregar_pacotes()
 		var n = escolher_no()
 		if n == null:
 			esperas += 5.0

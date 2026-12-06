@@ -98,9 +98,9 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 - [x] Foice: conhecimento na Escola e receita na mesa
 - [x] Capinar um lote (exige foice)
 - [x] Encomendas: entregar recursos no quadro, pagando mais que a loja
-- [ ] Fazer entregas (exige meio de transporte)
+- [x] Fazer entregas (exige meio de transporte): carroça fabricada na mesa, tecla R
 - [x] Serviços novos aparecem conforme você aprende mais coisas
-- [ ] Rever o bônus das ferramentas (hoje 4× mais eficientes: ~$280/dia com as duas) quando houver onde gastar; rodar o robô de novo
+- [ ] Rever o bônus das ferramentas (hoje 4× mais eficientes) quando houver onde gastar; robô com serviços: ~$300/dia e $4,2k no dia 20, dinheiro só acumula
 
 ### v0.5 · Perigo
 - [ ] Vida e combate básico: ataque, esquiva, knockback, invulnerabilidade curta ao levar dano

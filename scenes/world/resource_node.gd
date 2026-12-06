@@ -24,6 +24,9 @@ func can_interact() -> bool:
 	return available
 
 func interact():
+	if Status.montado:
+		Status.avisar("Desça da carroça para coletar (R)")
+		return
 	var tem = ferramenta != "" and Status.tem_ferramenta(ferramenta)
 	if exige_ferramenta and not tem:
 		Status.avisar("Precisa de: " + Status.FERRAMENTAS[ferramenta].nome)

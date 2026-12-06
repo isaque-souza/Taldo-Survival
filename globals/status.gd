@@ -71,6 +71,11 @@ const CONHECIMENTOS = {
 		"preco": 60,
 		"descricao": "Fabricar na mesa com 2 madeiras e 4 pedras. Destrava capinar lotes",
 	},
+	"carroca": {
+		"nome": "Carroça",
+		"preco": 250,
+		"descricao": "Fabricar na mesa com 20 madeiras e 8 pedras. Destrava entregas",
+	},
 }
 
 # O que dá para colocar no mapa no modo construção (tecla B).
@@ -101,12 +106,26 @@ const FERRAMENTAS = {
 		"custo": {"madeira": 2, "pedra": 4},
 		"efeito": "Capina o mato dos lotes (serviço do quadro)",
 	},
+	"carroca": {
+		"nome": "Carroça",
+		"custo": {"madeira": 20, "pedra": 8},
+		"efeito": "Tecla R: sobe e desce. Anda bem mais rápido; exigida nas entregas",
+	},
 }
+
+# Na carroça o player anda VELOCIDADE_CARROCA × mais rápido, mas não coleta
+const VELOCIDADE_CARROCA = 1.8
+# Puxar a carroça cansa: energia por pixel andado montado (~9 a 14 por entrega,
+# ida e volta), para a entrega render parecido com coletar
+const ENERGIA_CARROCA_POR_PIXEL = 0.003
 
 # Serviços do quadro. Cada dia o quadro sorteia SERVICOS_POR_DIA deles,
 # só entre os que o jogador já pode fazer (conhecimento em "exige").
 # tipo "encomenda": entrega os recursos de "pede" no quadro e recebe na hora.
 # tipo "capinar": aceita no quadro, corta todo o mato do lote e recebe ao terminar.
+# tipo "entrega": aceita no quadro, leva o pacote até a caixa de correio
+# "destino" até as 18:00 e recebe lá. Passou do prazo, o serviço falha.
+# "exige" com id de ferramenta pede a ferramenta pronta; senão, o conhecimento.
 # O pagamento de encomenda fica acima do que a loja paga pelos mesmos recursos.
 const SERVICOS_POR_DIA = 3
 const SERVICOS = {
@@ -126,7 +145,20 @@ const SERVICOS = {
 		"nome": "Capinar o lote", "tipo": "capinar", "exige": "foice",
 		"pagamento": 70,
 	},
+	"entrega_leste": {
+		"nome": "Entrega: sítio do leste", "tipo": "entrega", "exige": "carroca",
+		"destino": "leste", "pagamento": 25,
+	},
+	"entrega_sul": {
+		"nome": "Entrega: casa do sul", "tipo": "entrega", "exige": "carroca",
+		"destino": "sul", "pagamento": 30,
+	},
+	"entrega_norte": {
+		"nome": "Entrega: vila do norte", "tipo": "entrega", "exige": "carroca",
+		"destino": "norte", "pagamento": 40,
+	},
 }
+const NOMES_DESTINOS = {"leste": "Sítio do leste", "sul": "Casa do sul", "norte": "Vila do norte"}
 # Tufos de mato no lote e energia por tufo (8 × 5 = 40 de energia por serviço)
 const MATO_TUFOS = 8
 const MATO_ENERGIA = 5.0
@@ -166,6 +198,9 @@ var servico_ativo: String = ""
 # Tufos de mato que faltam cortar no lote (0 = lote limpo)
 var mato_restante: int = 0
 
+# Em cima da carroça (não vai para o save: a partida começa a pé)
+var montado: bool = false
+
 func _ready():
 	carregar()
 	if servicos_do_dia.is_empty() and servico_ativo == "":
@@ -182,6 +217,9 @@ func _process(delta):
 	fome = clamp(fome, 0.0, 100.0)
 	energia = clamp(energia, 0.0, 100.0)
 	_checar_morte()
+
+	if hora >= HORA_PODE_DORMIR and servico_ativo != "" and SERVICOS[servico_ativo].tipo == "entrega":
+		_falhar_entrega()
 
 	if hora >= HORA_DESMAIO and not _desmaio_avisado and not morto:
 		_desmaio_avisado = true
@@ -270,7 +308,28 @@ func fabricar(id: String) -> bool:
 
 func pode_fazer_servico(id: String) -> bool:
 	var exige = SERVICOS[id].exige
-	return exige == "" or sabe(exige)
+	if exige == "":
+		return true
+	return tem_ferramenta(exige) if FERRAMENTAS.has(exige) else sabe(exige)
+
+# Sobe ou desce da carroça. Retorna false se não tiver carroça.
+func alternar_carroca() -> bool:
+	if not montado and not tem_ferramenta("carroca"):
+		return false
+	if not montado and energia <= 1.0:
+		avisar("Cansado demais para puxar a carroça")
+		return true
+	montado = not montado
+	return true
+
+# Gasta a energia de andar `distancia` pixels na carroça. Sem energia, desce.
+func puxar_carroca(distancia: float):
+	if not montado:
+		return
+	energia = max(energia - distancia * ENERGIA_CARROCA_POR_PIXEL, 0.0)
+	if energia <= 0.0:
+		montado = false
+		avisar("Cansado demais: desceu da carroça")
 
 # Novo dia: sorteia os serviços entre os liberados. O ativo continua na lista.
 func sortear_servicos():
@@ -295,12 +354,17 @@ func entregar_encomenda(id: String) -> bool:
 	_concluir(id)
 	return true
 
-# Capinar: aceita e o mato aparece no lote. Um serviço aceito por vez.
+# Capinar e entrega: aceita no quadro. Um serviço aceito por vez.
+# Entrega só antes das 18:00, que é o prazo.
 func aceitar_servico(id: String) -> bool:
 	if servico_ativo != "" or not id in servicos_do_dia or not pode_fazer_servico(id):
 		return false
+	var tipo = SERVICOS[id].tipo
+	if tipo == "entrega" and hora >= HORA_PODE_DORMIR:
+		return false
 	servico_ativo = id
-	mato_restante = MATO_TUFOS
+	if tipo == "capinar":
+		mato_restante = MATO_TUFOS
 	servicos_mudaram.emit()
 	return true
 
@@ -313,6 +377,19 @@ func cortar_mato():
 		_concluir(servico_ativo)
 	else:
 		servicos_mudaram.emit()
+
+# Chegou na caixa de correio: se é o destino da entrega ativa, conclui
+func entregar_pacote(destino: String) -> bool:
+	if servico_ativo == "" or SERVICOS[servico_ativo].get("destino", "") != destino:
+		return false
+	_concluir(servico_ativo)
+	return true
+
+func _falhar_entrega():
+	avisar("Entrega atrasada: o serviço foi cancelado")
+	servicos_do_dia.erase(servico_ativo)
+	servico_ativo = ""
+	servicos_mudaram.emit()
 
 func _concluir(id: String):
 	var pagamento = SERVICOS[id].pagamento
@@ -372,6 +449,7 @@ func reiniciar():
 	ferramentas.clear()
 	servico_ativo = ""
 	mato_restante = 0
+	montado = false
 	sortear_servicos()
 
 # Hora no formato "06:00", de 10 em 10 minutos como num relógio de jogo
@@ -438,6 +516,8 @@ func carregar():
 	servico_ativo = dados.get("servico_ativo", "")
 	if not SERVICOS.has(servico_ativo):
 		servico_ativo = ""
+	if servico_ativo != "" and SERVICOS[servico_ativo].tipo == "entrega":
+		servico_ativo = ""  # o save é feito ao dormir, depois do prazo: entrega não sobrevive
 	mato_restante = int(dados.get("mato_restante", 0)) if servico_ativo == "capinar_lote" else 0
 	hora = HORA_ACORDAR
 	carregou_save = true

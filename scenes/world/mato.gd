@@ -10,6 +10,9 @@ func can_interact() -> bool:
 	return visible
 
 func interact():
+	if Status.montado:
+		Status.avisar("Desça da carroça para capinar (R)")
+		return
 	if not Status.tem_ferramenta("foice"):
 		Status.avisar("Precisa de: Foice")
 		return

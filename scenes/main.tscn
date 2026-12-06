@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/inventory.tscn" id="14_inv"]
 [ext_resource type="PackedScene" path="res://scenes/world/job_board.tscn" id="15_board"]
 [ext_resource type="PackedScene" path="res://scenes/world/lote.tscn" id="16_lote"]
+[ext_resource type="PackedScene" path="res://scenes/world/mailbox.tscn" id="17_caixa"]
 
 [sub_resource type="Gradient" id="Gradient_dia_noite"]
 offsets = PackedFloat32Array(0, 0.2083, 0.2708, 0.3333, 0.7083, 0.7708, 0.8333, 1)
@@ -105,6 +106,18 @@ position = Vector2(180, 580)
 
 [node name="JobBoard" parent="World/Actors" instance=ExtResource("15_board")]
 position = Vector2(500, 450)
+
+[node name="CaixaLeste" parent="World/Actors" instance=ExtResource("17_caixa")]
+position = Vector2(1850, 500)
+destino = "leste"
+
+[node name="CaixaSul" parent="World/Actors" instance=ExtResource("17_caixa")]
+position = Vector2(300, 1850)
+destino = "sul"
+
+[node name="CaixaNorte" parent="World/Actors" instance=ExtResource("17_caixa")]
+position = Vector2(450, -1800)
+destino = "norte"
 
 [node name="OreVein" parent="World/Actors" instance=ExtResource("13_vein")]
 position = Vector2(1050, 520)

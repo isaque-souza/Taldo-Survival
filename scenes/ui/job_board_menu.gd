@@ -2,7 +2,8 @@ extends CanvasLayer
 
 # Menu do quadro de serviços: lista os serviços do dia (Status.servicos_do_dia).
 # Encomenda: entrega aqui e recebe na hora. Capinar: aceita aqui e recebe
-# quando cortar o último tufo do lote.
+# quando cortar o último tufo do lote. Entrega: aceita aqui e recebe na
+# caixa de correio do destino, se chegar até as 18:00.
 
 @onready var dinheiro_label: Label = %DinheiroLabel
 @onready var aviso_label: Label = %AvisoLabel
@@ -50,13 +51,19 @@ func _montar_lista():
 		elif id == Status.servico_ativo:
 			botao.text = "%s  (em andamento)" % info.nome
 			botao.disabled = true
-			detalhe.text = "Faltam %d tufos de mato no lote. Paga $%d ao terminar" % [
-				Status.mato_restante, info.pagamento]
+			if info.tipo == "capinar":
+				detalhe.text = "Faltam %d tufos de mato no lote. Paga $%d ao terminar" % [
+					Status.mato_restante, info.pagamento]
+			else:
+				detalhe.text = "Leve o pacote até: %s (siga a seta). Prazo: 18:00" % 					Status.NOMES_DESTINOS[info.destino]
 		else:
 			botao.text = "%s  ($%d)" % [info.nome, info.pagamento]
 			botao.pressed.connect(aceitar.bind(id))
 			botao.disabled = Status.servico_ativo != ""
-			detalhe.text = "Aceitar e cortar o mato do lote (precisa de foice)"
+			if info.tipo == "capinar":
+				detalhe.text = "Aceitar e cortar o mato do lote (precisa de foice)"
+			else:
+				detalhe.text = "Levar um pacote de carroça até as 18:00"
 			if Status.servico_ativo != "":
 				detalhe.text = "Termine o serviço em andamento primeiro"
 		itens.add_child(botao)
@@ -74,7 +81,12 @@ func entregar(id: String):
 
 func aceitar(id: String):
 	if Status.aceitar_servico(id):
-		aviso_label.text = "Aceito! O mato apareceu no lote"
+		if Status.SERVICOS[id].tipo == "capinar":
+			aviso_label.text = "Aceito! O mato apareceu no lote"
+		else:
+			aviso_label.text = "Aceito! Siga a seta até o destino"
+	else:
+		aviso_label.text = "Não dá para aceitar agora (prazo das 18:00)"
 	_montar_lista()
 
 func _unhandled_input(event):

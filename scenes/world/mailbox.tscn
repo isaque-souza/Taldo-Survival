@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/world/mailbox.gd" id="1_caixa"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_poste"]
+size = Vector2(12, 8)
+
+[node name="Mailbox" type="StaticBody2D"]
+script = ExtResource("1_caixa")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_poste")
