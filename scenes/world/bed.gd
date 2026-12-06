@@ -1,6 +1,6 @@
 extends StaticBody2D
 
-# Cama: E perto dela dorme, recupera a energia e começa um novo dia
+# Cama: F perto dela dorme, recupera a energia e começa um novo dia
 
 @onready var sleep_screen = $SleepScreen
 

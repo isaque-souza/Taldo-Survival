@@ -40,6 +40,7 @@ func interact():
 		return
 
 	Status.adicionar_recurso(resource_type, quantidade)
+	Status.avisar("+%d %s" % [quantidade, Status.nome_recurso(resource_type)])
 	_set_active(false)
 	_respawn()  # sem await: roda em paralelo e a coleta volta na hora
 

@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/inventory.gd" id="1_inv"]
+
+[node name="Inventory" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1_inv")
+
+[node name="Fundo" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.5)
+
+[node name="Centro" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Caixa" type="PanelContainer" parent="Centro"]
+
+[node name="Margem" type="MarginContainer" parent="Centro/Caixa"]
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="Lista" type="VBoxContainer" parent="Centro/Caixa/Margem"]
+theme_override_constants/separation = 10
+
+[node name="Titulo" type="Label" parent="Centro/Caixa/Margem/Lista"]
+theme_override_font_sizes/font_size = 28
+text = "Inventário"
+horizontal_alignment = 1
+
+[node name="Grade" type="GridContainer" parent="Centro/Caixa/Margem/Lista"]
+unique_name_in_owner = true
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 4
+
+[node name="NomeLabel" type="Label" parent="Centro/Caixa/Margem/Lista"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+
+[node name="Dica" type="Label" parent="Centro/Caixa/Margem/Lista"]
+modulate = Color(1, 1, 1, 0.6)
+theme_override_font_sizes/font_size = 14
+text = "E ou Esc para fechar"
+horizontal_alignment = 1

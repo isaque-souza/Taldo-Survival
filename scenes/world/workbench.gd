@@ -1,7 +1,7 @@
 extends StaticBody2D
 
 # Mesa de trabalho: construída pelo jogador no modo construção (tecla B).
-# E perto dela abre o menu de fabricar ferramentas.
+# F perto dela abre o menu de fabricar ferramentas.
 
 @onready var menu = $CraftMenu
 

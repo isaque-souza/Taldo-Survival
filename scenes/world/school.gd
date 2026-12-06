@@ -1,6 +1,6 @@
 extends StaticBody2D
 
-# Escola de Ofícios: E perto da porta abre o menu de conhecimentos
+# Escola de Ofícios: F perto da porta abre o menu de conhecimentos
 
 @onready var menu = $SchoolMenu
 

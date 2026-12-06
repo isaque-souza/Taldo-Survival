@@ -83,7 +83,7 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 - [x] Salvar e carregar o jogo (salva ao dormir; morrer apaga o save)
 
 ### v0.3 · Conhecimento e ferramentas  ← você está aqui
-- [ ] Inventário com slots e recursos empilháveis
+- [x] Inventário com slots e recursos empilháveis (tecla E; interagir passou para F; sem limite por enquanto)
 - [x] Loja de conhecimento: comprar receitas com dinheiro (Escola de Ofícios)
 - [x] Modo construção (tecla B): o jogador coloca a mesa de trabalho no mapa, encaixada no grid
 - [x] Loja: escolher o que vender e quanto, em vez de vender tudo

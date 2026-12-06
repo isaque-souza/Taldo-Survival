@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/school.tscn" id="11_school"]
 [ext_resource type="Script" path="res://scenes/world/build_mode.gd" id="12_build"]
 [ext_resource type="PackedScene" path="res://scenes/world/ore_vein.tscn" id="13_vein"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory.tscn" id="14_inv"]
 
 [sub_resource type="Gradient" id="Gradient_dia_noite"]
 offsets = PackedFloat32Array(0, 0.2083, 0.2708, 0.3333, 0.7083, 0.7708, 0.8333, 1)
@@ -164,26 +165,6 @@ unique_name_in_owner = true
 theme_override_font_sizes/font_size = 22
 text = "Dinheiro: $0"
 
-[node name="MadeiraLabel" type="Label" parent="HUD/Painel"]
-unique_name_in_owner = true
-theme_override_font_sizes/font_size = 22
-text = "Madeira: 0"
-
-[node name="StoneLabel" type="Label" parent="HUD/Painel"]
-unique_name_in_owner = true
-theme_override_font_sizes/font_size = 22
-text = "Pedras: 0"
-
-[node name="MinerioLabel" type="Label" parent="HUD/Painel"]
-unique_name_in_owner = true
-theme_override_font_sizes/font_size = 22
-text = "Minério: 0"
-
-[node name="FerramentaLabel" type="Label" parent="HUD/Painel"]
-unique_name_in_owner = true
-theme_override_font_sizes/font_size = 22
-text = "Ferramentas: nenhuma"
-
 [node name="AvisoLabel" type="Label" parent="HUD"]
 unique_name_in_owner = true
 anchors_preset = 7
@@ -203,3 +184,5 @@ theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 
 [node name="GameOver" parent="." instance=ExtResource("9_gameover")]
+
+[node name="Inventory" parent="." instance=ExtResource("14_inv")]

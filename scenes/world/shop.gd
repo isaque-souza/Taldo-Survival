@@ -1,6 +1,6 @@
 extends StaticBody2D
 
-# Balcão da loja: E perto dele abre o menu (vender recursos e comprar comida)
+# Balcão da loja: F perto dele abre o menu (vender recursos e comprar comida)
 
 @onready var menu = $ShopMenu
 

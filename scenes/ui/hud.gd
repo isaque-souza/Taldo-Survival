@@ -5,11 +5,7 @@ extends CanvasLayer
 @onready var fome_bar: ProgressBar = %FomeBar
 @onready var energia_bar: ProgressBar = %EnergiaBar
 @onready var dinheiro_label: Label = %DinheiroLabel
-@onready var madeira_label: Label = %MadeiraLabel
-@onready var stone_label: Label = %StoneLabel
-@onready var minerio_label: Label = %MinerioLabel
 @onready var aviso_label: Label = %AvisoLabel
-@onready var ferramenta_label: Label = %FerramentaLabel
 
 const AVISO_TEMPO = 2.0
 var _aviso_tween: Tween
@@ -34,9 +30,3 @@ func _process(_delta):
 	fome_bar.value = Status.fome
 	energia_bar.value = Status.energia
 	dinheiro_label.text = "Dinheiro: $" + str(Status.dinheiro)
-	madeira_label.text = "Madeira: " + str(Status.recursos["madeira"])
-	stone_label.text = "Pedras: " + str(Status.recursos["pedra"])
-	minerio_label.text = "Minério: " + str(Status.recursos["minerio"])
-
-	var nomes = Status.ferramentas.map(func(id): return Status.FERRAMENTAS[id].nome)
-	ferramenta_label.text = "Ferramentas: " + (", ".join(nomes) if nomes else "nenhuma")
