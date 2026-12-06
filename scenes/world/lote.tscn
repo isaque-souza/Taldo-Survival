@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/world/lote.gd" id="1_lote"]
+
+[node name="Lote" type="Node2D"]
+script = ExtResource("1_lote")

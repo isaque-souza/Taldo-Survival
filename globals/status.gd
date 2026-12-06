@@ -6,6 +6,8 @@ signal morreu
 signal desmaiou
 # Mensagem curta para mostrar na tela (o HUD escuta)
 signal aviso(texto: String)
+# Os serviços do quadro mudaram (aceitou, concluiu, novo dia...)
+signal servicos_mudaram
 
 # Quanto cai por segundo
 const FOME_POR_SEGUNDO = 0.2  # zera em ~8 min (antes 0.5: ~3 min)
@@ -64,6 +66,11 @@ const CONHECIMENTOS = {
 		"preco": 80,
 		"descricao": "Fabricar na mesa com 3 madeiras e 6 pedras. Minera minério",
 	},
+	"foice": {
+		"nome": "Foice",
+		"preco": 60,
+		"descricao": "Fabricar na mesa com 2 madeiras e 4 pedras. Destrava capinar lotes",
+	},
 }
 
 # O que dá para colocar no mapa no modo construção (tecla B).
@@ -89,7 +96,40 @@ const FERRAMENTAS = {
 		"custo": {"madeira": 3, "pedra": 6},
 		"efeito": "Pedra rende 2× com metade da energia; minera veios de minério",
 	},
+	"foice": {
+		"nome": "Foice",
+		"custo": {"madeira": 2, "pedra": 4},
+		"efeito": "Capina o mato dos lotes (serviço do quadro)",
+	},
 }
+
+# Serviços do quadro. Cada dia o quadro sorteia SERVICOS_POR_DIA deles,
+# só entre os que o jogador já pode fazer (conhecimento em "exige").
+# tipo "encomenda": entrega os recursos de "pede" no quadro e recebe na hora.
+# tipo "capinar": aceita no quadro, corta todo o mato do lote e recebe ao terminar.
+# O pagamento de encomenda fica acima do que a loja paga pelos mesmos recursos.
+const SERVICOS_POR_DIA = 3
+const SERVICOS = {
+	"encomenda_madeira": {
+		"nome": "Encomenda: 10 madeiras", "tipo": "encomenda", "exige": "",
+		"pede": {"madeira": 10}, "pagamento": 55,  # loja: $40
+	},
+	"encomenda_pedra": {
+		"nome": "Encomenda: 8 pedras", "tipo": "encomenda", "exige": "",
+		"pede": {"pedra": 8}, "pagamento": 65,  # loja: $48
+	},
+	"encomenda_minerio": {
+		"nome": "Encomenda: 3 minérios", "tipo": "encomenda", "exige": "picareta",
+		"pede": {"minerio": 3}, "pagamento": 120,  # loja: $90
+	},
+	"capinar_lote": {
+		"nome": "Capinar o lote", "tipo": "capinar", "exige": "foice",
+		"pagamento": 70,
+	},
+}
+# Tufos de mato no lote e energia por tufo (8 × 5 = 40 de energia por serviço)
+const MATO_TUFOS = 8
+const MATO_ENERGIA = 5.0
 
 var fome: float = 100.0
 var energia: float = 100.0
@@ -119,8 +159,17 @@ var construcoes: Array = []
 # Ids das ferramentas que o jogador já fabricou (por enquanto não quebram)
 var ferramentas: Array = []
 
+# Ids dos serviços oferecidos hoje no quadro (os concluídos saem da lista)
+var servicos_do_dia: Array = []
+# Serviço aceito e ainda não terminado ("" = nenhum). Só capinar precisa aceitar.
+var servico_ativo: String = ""
+# Tufos de mato que faltam cortar no lote (0 = lote limpo)
+var mato_restante: int = 0
+
 func _ready():
 	carregar()
+	if servicos_do_dia.is_empty() and servico_ativo == "":
+		sortear_servicos()
 
 func _process(delta):
 	if morto:
@@ -217,6 +266,63 @@ func fabricar(id: String) -> bool:
 	ferramentas.append(id)
 	return true
 
+# --- Serviços ---
+
+func pode_fazer_servico(id: String) -> bool:
+	var exige = SERVICOS[id].exige
+	return exige == "" or sabe(exige)
+
+# Novo dia: sorteia os serviços entre os liberados. O ativo continua na lista.
+func sortear_servicos():
+	var livres = []
+	for id in SERVICOS:
+		if pode_fazer_servico(id) and id != servico_ativo:
+			livres.append(id)
+	livres.shuffle()
+	servicos_do_dia.clear()
+	if servico_ativo != "":
+		servicos_do_dia.append(servico_ativo)
+	for id in livres:
+		if servicos_do_dia.size() >= SERVICOS_POR_DIA:
+			break
+		servicos_do_dia.append(id)
+	servicos_mudaram.emit()
+
+# Encomenda: entrega os recursos e recebe na hora
+func entregar_encomenda(id: String) -> bool:
+	if not id in servicos_do_dia or not gastar_recursos(SERVICOS[id].pede):
+		return false
+	_concluir(id)
+	return true
+
+# Capinar: aceita e o mato aparece no lote. Um serviço aceito por vez.
+func aceitar_servico(id: String) -> bool:
+	if servico_ativo != "" or not id in servicos_do_dia or not pode_fazer_servico(id):
+		return false
+	servico_ativo = id
+	mato_restante = MATO_TUFOS
+	servicos_mudaram.emit()
+	return true
+
+# Um tufo cortado. O último conclui o serviço e paga.
+func cortar_mato():
+	if servico_ativo != "capinar_lote" or mato_restante <= 0:
+		return
+	mato_restante -= 1
+	if mato_restante == 0:
+		_concluir(servico_ativo)
+	else:
+		servicos_mudaram.emit()
+
+func _concluir(id: String):
+	var pagamento = SERVICOS[id].pagamento
+	dinheiro += pagamento
+	servicos_do_dia.erase(id)
+	if servico_ativo == id:
+		servico_ativo = ""
+	avisar("Serviço concluído: +$%d" % pagamento)
+	servicos_mudaram.emit()
+
 func comer(quanto_sacia: float):
 	fome = clamp(fome + quanto_sacia, 0.0, 100.0)
 
@@ -246,6 +352,7 @@ func dormir(foi_desmaio: bool = false):
 	_desmaio_avisado = false
 	_checar_morte()
 	if not morto:
+		sortear_servicos()
 		salvar()
 
 # Volta tudo ao começo para uma partida nova
@@ -263,6 +370,9 @@ func reiniciar():
 	conhecimentos.clear()
 	construcoes.clear()
 	ferramentas.clear()
+	servico_ativo = ""
+	mato_restante = 0
+	sortear_servicos()
 
 # Hora no formato "06:00", de 10 em 10 minutos como num relógio de jogo
 func hora_texto() -> String:
@@ -285,6 +395,9 @@ func salvar():
 		"conhecimentos": conhecimentos,
 		"construcoes": construcoes,
 		"ferramentas": ferramentas,
+		"servicos_do_dia": servicos_do_dia,
+		"servico_ativo": servico_ativo,
+		"mato_restante": mato_restante,
 	}
 	var arquivo = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	arquivo.store_string(JSON.stringify(dados, "\t"))
@@ -318,6 +431,14 @@ func carregar():
 	for id in dados.get("ferramentas", []):
 		if FERRAMENTAS.has(id):
 			ferramentas.append(id)
+	servicos_do_dia.clear()
+	for id in dados.get("servicos_do_dia", []):
+		if SERVICOS.has(id):
+			servicos_do_dia.append(id)
+	servico_ativo = dados.get("servico_ativo", "")
+	if not SERVICOS.has(servico_ativo):
+		servico_ativo = ""
+	mato_restante = int(dados.get("mato_restante", 0)) if servico_ativo == "capinar_lote" else 0
 	hora = HORA_ACORDAR
 	carregou_save = true
 

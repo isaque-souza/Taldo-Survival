@@ -94,11 +94,12 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 - [ ] Mandar para um ou dois amigos testarem (adiado)
 
 ### v0.4 · Serviços rápidos
-- [ ] Quadro de serviços na cidade, com pagamento por serviço
-- [ ] Foice: conhecimento na Escola e receita na mesa
-- [ ] Capinar um lote (exige foice)
+- [x] Quadro de serviços na cidade, com pagamento por serviço
+- [x] Foice: conhecimento na Escola e receita na mesa
+- [x] Capinar um lote (exige foice)
+- [x] Encomendas: entregar recursos no quadro, pagando mais que a loja
 - [ ] Fazer entregas (exige meio de transporte)
-- [ ] Serviços novos aparecem conforme você aprende mais coisas
+- [x] Serviços novos aparecem conforme você aprende mais coisas
 - [ ] Rever o bônus das ferramentas (hoje 4× mais eficientes: ~$280/dia com as duas) quando houver onde gastar; rodar o robô de novo
 
 ### v0.5 · Perigo

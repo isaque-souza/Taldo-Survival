@@ -15,11 +15,13 @@ extends SceneTree
 #
 # Simplificações: andar é simulado esperando distância / velocidade e depois
 # reposicionando o player (não desvia de obstáculos). O robô segue sempre a
-# mesma estratégia: mesa -> machado -> picareta -> juntar dinheiro.
+# mesma estratégia: mesa -> machado -> picareta -> foice -> juntar dinheiro.
+# Serviços do quadro: entrega encomendas antes de vender na loja e, com a
+# foice, aceita e faz o capinar lote sempre que aparece.
 
 const VELOCIDADE = 200.0
 const RESERVA_COMIDA = 20  # dinheiro que ele não gasta em conhecimento
-const OBJETIVOS = ["mesa_trabalho", "build_mesa", "machado_pedra", "craft_machado", "picareta", "craft_picareta", "juntar_dinheiro"]
+const OBJETIVOS = ["mesa_trabalho", "build_mesa", "machado_pedra", "craft_machado", "picareta", "craft_picareta", "foice", "craft_foice", "juntar_dinheiro"]
 
 var s  # Status (autoload)
 var main
@@ -30,6 +32,8 @@ var school_menu
 var build
 var actors
 var mesa = null
+var quadro_menu
+var lote
 
 var max_dias: int = 15
 var save_original = null  # conteúdo do save do jogador, para devolver no fim
@@ -40,12 +44,14 @@ var etapa: int = 0
 var marcos: Dictionary = {}
 var coletas: Dictionary = {}
 var esperas: float = 0.0
+var servicos_feitos: Dictionary = {}  # id -> quantas vezes
 
 # Por dia
 var fome_min_dia: float = 100.0
 var ganho_dia: int = 0
 var gasto_comida_dia: int = 0
 var cochilos_dia: int = 0
+var servicos_dia: int = 0  # dinheiro ganho com serviços no dia
 
 func _initialize():
 	var escala = OS.get_environment("ESCALA")
@@ -67,6 +73,8 @@ func _initialize():
 	shop_menu = actors.get_node("Shop/ShopMenu")
 	school_menu = actors.get_node("School/SchoolMenu")
 	build = main.get_node("World/BuildMode")
+	quadro_menu = actors.get_node("JobBoard/JobBoardMenu")
+	lote = main.get_node("World/Lote")
 	s.morreu.connect(func(): evento("MORREU de fome"))
 
 	evento("Começo")
@@ -133,11 +141,12 @@ func reserva() -> Dictionary:
 		"build_mesa": return s.CONSTRUCOES.mesa_trabalho.custo
 		"craft_machado": return s.FERRAMENTAS.machado_pedra.custo
 		"craft_picareta": return s.FERRAMENTAS.picareta.custo
+		"craft_foice": return s.FERRAMENTAS.foice.custo
 	return {}
 
 func tentar_objetivo():
 	match alvo():
-		"mesa_trabalho", "machado_pedra", "picareta":
+		"mesa_trabalho", "machado_pedra", "picareta", "foice":
 			if s.dinheiro >= s.CONHECIMENTOS[alvo()].preco + RESERVA_COMIDA:
 				await andar(perto_de(school_menu.get_parent()))
 				school_menu.comprar(alvo())
@@ -161,8 +170,8 @@ func tentar_objetivo():
 					avancar("construiu mesa")
 				else:
 					evento("Falhou ao construir: " + build._motivo)
-		"craft_machado", "craft_picareta":
-			var id = "machado_pedra" if alvo() == "craft_machado" else "picareta"
+		"craft_machado", "craft_picareta", "craft_foice":
+			var id = {"craft_machado": "machado_pedra", "craft_picareta": "picareta", "craft_foice": "foice"}[alvo()]
 			if s.tem_recursos(s.FERRAMENTAS[id].custo):
 				await andar(perto_de(mesa))
 				mesa.get_node("CraftMenu").fabricar(id)
@@ -207,9 +216,52 @@ func coletar(n):
 	n.interact()
 	coletas[n.resource_type] = coletas.get(n.resource_type, 0) + s.recursos[n.resource_type] - antes
 
+# ---------- serviços ----------
+
+func registrar_servico(id: String, antes: int):
+	if s.dinheiro > antes:
+		servicos_feitos[id] = servicos_feitos.get(id, 0) + 1
+		servicos_dia += s.dinheiro - antes
+		evento("Serviço: " + id)
+
+# Entrega as encomendas do dia que dá para pagar sem mexer na reserva
+func entregar_encomendas():
+	for id in s.servicos_do_dia.duplicate():
+		var info = s.SERVICOS[id]
+		if info.tipo != "encomenda":
+			continue
+		var pode = true
+		for t in info.pede:
+			if s.recursos[t] - reserva().get(t, 0) < info.pede[t]:
+				pode = false
+		if pode:
+			await andar(perto_de(quadro_menu.get_parent()))
+			var antes = s.dinheiro
+			quadro_menu.entregar(id)
+			registrar_servico(id, antes)
+
+# Com a foice: aceita o capinar se estiver no quadro e corta o que der
+func capinar():
+	if not s.tem_ferramenta("foice"):
+		return
+	if s.servico_ativo == "" and "capinar_lote" in s.servicos_do_dia:
+		await andar(perto_de(quadro_menu.get_parent()))
+		quadro_menu.aceitar("capinar_lote")
+		evento("Aceitou capinar lote")
+	if s.servico_ativo != "capinar_lote":
+		return
+	for tufo in lote.get_children():
+		if not tufo.visible or s.energia < s.MATO_ENERGIA + 2:
+			continue
+		await andar(tufo.global_position + Vector2(0, 20))
+		var antes = s.dinheiro
+		tufo.interact()
+		registrar_servico("capinar_lote", antes)
+
 # ---------- loja ----------
 
 func vender_sobras():
+	await entregar_encomendas()
 	await andar(perto_de(shop_menu.get_parent()))
 	for t in s.recursos:
 		var sobra = s.recursos[t] - reserva().get(t, 0)
@@ -243,12 +295,14 @@ func jogar_dia():
 	ganho_dia = 0
 	gasto_comida_dia = 0
 	cochilos_dia = 0
+	servicos_dia = 0
 	var esperas_antes = esperas
 
 	while s.hora < s.HORA_PODE_DORMIR and not s.morto and s.dia == dia:
 		fome_min_dia = min(fome_min_dia, s.fome)
 		await cuidar_da_fome()
 		await tentar_objetivo()
+		await capinar()
 		var n = escolher_no()
 		if n == null:
 			esperas += 5.0
@@ -280,7 +334,7 @@ func jogar_dia():
 	dias.append({
 		"dia": dia, "dinheiro": s.dinheiro, "fome_min": fome_min_dia, "ganho": ganho_dia,
 		"comida": gasto_comida_dia, "cochilos": cochilos_dia, "espera": esperas - esperas_antes,
-		"objetivo": alvo(),
+		"objetivo": alvo(), "servicos": servicos_dia,
 	})
 	if not s.morto and s.dia == dia:
 		await usar_cama()
@@ -290,11 +344,12 @@ func relatorio():
 	for l in log_linhas:
 		print(l)
 	print("===== DIAS =====")
-	print("dia | $ no fim | vendeu | comida | fome mín | cochilos | parado(s) | próximo objetivo")
+	print("dia | $ no fim | vendeu | serviços | comida | fome mín | cochilos | parado(s) | próximo objetivo")
 	for d in dias:
-		print("%3d | %8d | %6d | %6d | %8d | %8d | %9d | %s" % [
-			d.dia, d.dinheiro, d.ganho, d.comida, d.fome_min, d.cochilos, d.espera, d.objetivo])
+		print("%3d | %8d | %6d | %8d | %6d | %8d | %8d | %9d | %s" % [
+			d.dia, d.dinheiro, d.ganho, d.servicos, d.comida, d.fome_min, d.cochilos, d.espera, d.objetivo])
 	print("===== MARCOS =====")
 	for m in marcos:
 		print(m, ": ", marcos[m])
+	print("serviços: ", servicos_feitos)
 	print("coletas: ", coletas, "  morreu: ", s.morto, "  dia final: ", s.dia)
