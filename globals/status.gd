@@ -31,6 +31,31 @@ const PRECOS_VENDA = {
 	"pedra": 6,
 }
 
+# O que a Escola de Ofícios ensina: id -> nome, preço e o que destrava.
+# A bancada (próximo passo) vai ler daqui o que dá para fabricar.
+const CONHECIMENTOS = {
+	"mesa_trabalho": {
+		"nome": "Mesa de trabalho",
+		"preco": 20,
+		"descricao": "Construir com 6 madeiras (tecla B, clique para colocar)",
+	},
+	"machado_pedra": {
+		"nome": "Machado de pedra",
+		"preco": 40,
+		"descricao": "Fabricar na bancada com 5 madeiras e 3 pedras",
+	},
+}
+
+# O que dá para colocar no mapa no modo construção (tecla B).
+# O id é o mesmo do conhecimento que destrava a construção.
+const CONSTRUCOES = {
+	"mesa_trabalho": {
+		"nome": "Mesa de trabalho",
+		"cena": "res://scenes/world/workbench.tscn",
+		"custo": {"madeira": 6},
+	},
+}
+
 var fome: float = 100.0
 var energia: float = 100.0
 var dinheiro: int = 0
@@ -48,6 +73,12 @@ var recursos: Dictionary = {
 	"madeira": 0,
 	"pedra": 0,
 }
+
+# Ids dos conhecimentos já comprados na Escola de Ofícios
+var conhecimentos: Array = []
+
+# O que o jogador construiu no mapa: [{"id": "mesa_trabalho", "x": 0, "y": 0}, ...]
+var construcoes: Array = []
 
 func _ready():
 	carregar()
@@ -84,12 +115,12 @@ func gastar_energia(quantidade: float) -> bool:
 func adicionar_recurso(tipo: String, quantidade: int = 1):
 	recursos[tipo] = recursos.get(tipo, 0) + quantidade
 
-# Vende todo o inventário. Retorna quanto ganhou.
-func vender_tudo() -> int:
-	var ganho = 0
-	for tipo in recursos:
-		ganho += recursos[tipo] * PRECOS_VENDA.get(tipo, 0)
-		recursos[tipo] = 0
+# Vende até `quantidade` unidades de um recurso (menos, se não tiver tudo).
+# Retorna quanto ganhou.
+func vender(tipo: String, quantidade: int) -> int:
+	var vendidos = mini(quantidade, recursos.get(tipo, 0))
+	var ganho = vendidos * PRECOS_VENDA.get(tipo, 0)
+	recursos[tipo] -= vendidos
 	dinheiro += ganho
 	return ganho
 
@@ -98,6 +129,38 @@ func gastar_dinheiro(quantidade: int) -> bool:
 	if dinheiro < quantidade:
 		return false
 	dinheiro -= quantidade
+	return true
+
+# custo: {"madeira": 6, "pedra": 2, ...}
+func tem_recursos(custo: Dictionary) -> bool:
+	for tipo in custo:
+		if recursos.get(tipo, 0) < custo[tipo]:
+			return false
+	return true
+
+# Tira os recursos do inventário. Retorna false (e não tira nada) se faltar.
+func gastar_recursos(custo: Dictionary) -> bool:
+	if not tem_recursos(custo):
+		return false
+	for tipo in custo:
+		recursos[tipo] -= custo[tipo]
+	return true
+
+# "6 madeira, 3 pedra"
+func custo_texto(custo: Dictionary) -> String:
+	var partes = []
+	for tipo in custo:
+		partes.append("%d %s" % [custo[tipo], tipo])
+	return ", ".join(partes)
+
+func sabe(id: String) -> bool:
+	return id in conhecimentos
+
+# Tenta comprar um conhecimento. Retorna false se já sabe ou falta dinheiro.
+func aprender(id: String) -> bool:
+	if sabe(id) or not gastar_dinheiro(CONHECIMENTOS[id].preco):
+		return false
+	conhecimentos.append(id)
 	return true
 
 func comer(quanto_sacia: float):
@@ -130,6 +193,8 @@ func reiniciar():
 	morto = false
 	for tipo in recursos:
 		recursos[tipo] = 0
+	conhecimentos.clear()
+	construcoes.clear()
 
 # Hora no formato "06:00", de 10 em 10 minutos como num relógio de jogo
 func hora_texto() -> String:
@@ -149,6 +214,8 @@ func salvar():
 		"energia": energia,
 		"dinheiro": dinheiro,
 		"recursos": recursos,
+		"conhecimentos": conhecimentos,
+		"construcoes": construcoes,
 	}
 	var arquivo = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	arquivo.store_string(JSON.stringify(dados, "\t"))
@@ -168,6 +235,16 @@ func carregar():
 	dinheiro = int(dados.get("dinheiro", 0))
 	for tipo in recursos:
 		recursos[tipo] = int(dados.get("recursos", {}).get(tipo, 0))
+	# Saves antigos não têm a chave: começa sem conhecimento.
+	# Ignora ids que não existem mais no catálogo.
+	conhecimentos.clear()
+	for id in dados.get("conhecimentos", []):
+		if CONHECIMENTOS.has(id):
+			conhecimentos.append(id)
+	construcoes.clear()
+	for c in dados.get("construcoes", []):
+		if typeof(c) == TYPE_DICTIONARY and CONSTRUCOES.has(c.get("id")):
+			construcoes.append({"id": c.id, "x": float(c.get("x", 0)), "y": float(c.get("y", 0))})
 	hora = HORA_ACORDAR
 	carregou_save = true
 

@@ -21,10 +21,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -180.0
-offset_top = -150.0
-offset_right = 180.0
-offset_bottom = 150.0
+offset_left = -220.0
+offset_top = -200.0
+offset_right = 220.0
+offset_bottom = 200.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -42,17 +42,26 @@ theme_override_font_sizes/font_size = 28
 text = "Loja"
 horizontal_alignment = 1
 
-[node name="VendaLabel" type="Label" parent="Caixa/Margem/Lista"]
-unique_name_in_owner = true
-theme_override_font_sizes/font_size = 20
-text = "Você vendeu tudo por $0."
-
 [node name="DinheiroLabel" type="Label" parent="Caixa/Margem/Lista"]
 unique_name_in_owner = true
 theme_override_font_sizes/font_size = 20
 text = "Dinheiro: $0"
 
 [node name="Separador" type="HSeparator" parent="Caixa/Margem/Lista"]
+
+[node name="VenderTitulo" type="Label" parent="Caixa/Margem/Lista"]
+theme_override_font_sizes/font_size = 20
+text = "Vender"
+
+[node name="Venda" type="VBoxContainer" parent="Caixa/Margem/Lista"]
+unique_name_in_owner = true
+theme_override_constants/separation = 6
+
+[node name="Separador2" type="HSeparator" parent="Caixa/Margem/Lista"]
+
+[node name="ComprarTitulo" type="Label" parent="Caixa/Margem/Lista"]
+theme_override_font_sizes/font_size = 20
+text = "Comida"
 
 [node name="Itens" type="VBoxContainer" parent="Caixa/Margem/Lista"]
 unique_name_in_owner = true

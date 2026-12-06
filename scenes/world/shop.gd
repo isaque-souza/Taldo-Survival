@@ -1,6 +1,6 @@
 extends StaticBody2D
 
-# Balcão da loja: E perto dele vende tudo e abre o menu de comida
+# Balcão da loja: E perto dele abre o menu (vender recursos e comprar comida)
 
 @onready var menu = $ShopMenu
 
@@ -11,8 +11,7 @@ func can_interact() -> bool:
 	return true
 
 func interact():
-	var ganho = Status.vender_tudo()
-	menu.open(ganho)
+	menu.open()
 
 func _draw():
 	# Sombra

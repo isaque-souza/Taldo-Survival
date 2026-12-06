@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/world/school.gd" id="1_school"]
+[ext_resource type="PackedScene" path="res://scenes/ui/school_menu.tscn" id="2_menu"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_predio"]
+size = Vector2(96, 28)
+
+[node name="School" type="StaticBody2D"]
+script = ExtResource("1_school")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -14)
+shape = SubResource("RectangleShape2D_predio")
+
+[node name="SchoolMenu" parent="." instance=ExtResource("2_menu")]

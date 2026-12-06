@@ -84,7 +84,9 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 
 ### v0.3 · Conhecimento e ferramentas  ← você está aqui
 - [ ] Inventário com slots e recursos empilháveis
-- [ ] Loja de conhecimento: comprar receitas com dinheiro
+- [x] Loja de conhecimento: comprar receitas com dinheiro (Escola de Ofícios)
+- [x] Modo construção (tecla B): o jogador coloca a mesa de trabalho no mapa, encaixada no grid
+- [x] Loja: escolher o que vender e quanto, em vez de vender tudo
 - [ ] Bancada para fabricar o que foi aprendido
 - [ ] Foice, machado e picareta: rendem mais e gastam menos energia
 - [ ] Mandar para um ou dois amigos testarem
