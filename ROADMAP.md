@@ -90,11 +90,11 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 - [x] Bancada para fabricar o que foi aprendido (mesa de trabalho)
 - [x] Machado de pedra: árvore rende 2× e gasta metade da energia
 - [x] Picareta: pedra rende 2× e minera veios de minério ($15 na loja)
-- [ ] Foice (fica para a v0.4, junto com o serviço de capinar lote)
 - [ ] Mandar para um ou dois amigos testarem
 
 ### v0.4 · Serviços rápidos
 - [ ] Quadro de serviços na cidade, com pagamento por serviço
+- [ ] Foice: conhecimento na Escola e receita na mesa
 - [ ] Capinar um lote (exige foice)
 - [ ] Fazer entregas (exige meio de transporte)
 - [ ] Serviços novos aparecem conforme você aprende mais coisas
