@@ -8,6 +8,9 @@ extends StaticBody2D
 @export var amount: int = 1
 @export var energy_cost: float = 10.0
 @export var respawn_time: float = 30.0
+# Ferramenta que ajuda a coletar (id de Status.FERRAMENTAS). Com ela,
+# rende 2× e gasta metade da energia. Vazio = nenhuma ajuda.
+@export var ferramenta: String = ""
 
 var available: bool = true
 
@@ -19,11 +22,17 @@ func can_interact() -> bool:
 	return available
 
 func interact():
-	if not Status.gastar_energia(energy_cost):
+	var custo = energy_cost
+	var quantidade = amount
+	if ferramenta != "" and Status.tem_ferramenta(ferramenta):
+		custo /= 2.0
+		quantidade *= 2
+
+	if not Status.gastar_energia(custo):
 		Status.avisar("Cansado demais para coletar!")
 		return
 
-	Status.adicionar_recurso(resource_type, amount)
+	Status.adicionar_recurso(resource_type, quantidade)
 	_set_active(false)
 	_respawn()  # sem await: roda em paralelo e a coleta volta na hora
 

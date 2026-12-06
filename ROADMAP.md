@@ -87,8 +87,9 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 - [x] Loja de conhecimento: comprar receitas com dinheiro (Escola de Ofícios)
 - [x] Modo construção (tecla B): o jogador coloca a mesa de trabalho no mapa, encaixada no grid
 - [x] Loja: escolher o que vender e quanto, em vez de vender tudo
-- [ ] Bancada para fabricar o que foi aprendido
-- [ ] Foice, machado e picareta: rendem mais e gastam menos energia
+- [x] Bancada para fabricar o que foi aprendido (mesa de trabalho)
+- [x] Machado de pedra: árvore rende 2× e gasta metade da energia
+- [ ] Foice e picareta: rendem mais e gastam menos energia
 - [ ] Mandar para um ou dois amigos testarem
 
 ### v0.4 · Serviços rápidos

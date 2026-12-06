@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/world/workbench.gd" id="1_bench"]
+[ext_resource type="PackedScene" path="res://scenes/ui/craft_menu.tscn" id="2_menu"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mesa"]
 size = Vector2(44, 16)
@@ -11,3 +12,5 @@ script = ExtResource("1_bench")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -10)
 shape = SubResource("RectangleShape2D_mesa")
+
+[node name="CraftMenu" parent="." instance=ExtResource("2_menu")]

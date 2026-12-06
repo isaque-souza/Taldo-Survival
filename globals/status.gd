@@ -32,7 +32,7 @@ const PRECOS_VENDA = {
 }
 
 # O que a Escola de Ofícios ensina: id -> nome, preço e o que destrava.
-# A bancada (próximo passo) vai ler daqui o que dá para fabricar.
+# Os ids batem com CONSTRUCOES e FERRAMENTAS, que dizem o que cada um destrava.
 const CONHECIMENTOS = {
 	"mesa_trabalho": {
 		"nome": "Mesa de trabalho",
@@ -42,7 +42,7 @@ const CONHECIMENTOS = {
 	"machado_pedra": {
 		"nome": "Machado de pedra",
 		"preco": 40,
-		"descricao": "Fabricar na bancada com 5 madeiras e 3 pedras",
+		"descricao": "Fabricar na mesa de trabalho com 5 madeiras e 3 pedras",
 	},
 }
 
@@ -53,6 +53,16 @@ const CONSTRUCOES = {
 		"nome": "Mesa de trabalho",
 		"cena": "res://scenes/world/workbench.tscn",
 		"custo": {"madeira": 6},
+	},
+}
+
+# O que a mesa de trabalho fabrica. O id é o mesmo do conhecimento que
+# ensina a receita. O efeito de cada ferramenta fica em quem usa (ResourceNode).
+const FERRAMENTAS = {
+	"machado_pedra": {
+		"nome": "Machado de pedra",
+		"custo": {"madeira": 5, "pedra": 3},
+		"efeito": "Árvore rende 2× e gasta metade da energia",
 	},
 }
 
@@ -79,6 +89,9 @@ var conhecimentos: Array = []
 
 # O que o jogador construiu no mapa: [{"id": "mesa_trabalho", "x": 0, "y": 0}, ...]
 var construcoes: Array = []
+
+# Ids das ferramentas que o jogador já fabricou (por enquanto não quebram)
+var ferramentas: Array = []
 
 func _ready():
 	carregar()
@@ -163,6 +176,18 @@ func aprender(id: String) -> bool:
 	conhecimentos.append(id)
 	return true
 
+func tem_ferramenta(id: String) -> bool:
+	return id in ferramentas
+
+# Fabrica na mesa: precisa saber a receita, não ter a ferramenta e ter os materiais
+func fabricar(id: String) -> bool:
+	if not sabe(id) or tem_ferramenta(id):
+		return false
+	if not gastar_recursos(FERRAMENTAS[id].custo):
+		return false
+	ferramentas.append(id)
+	return true
+
 func comer(quanto_sacia: float):
 	fome = clamp(fome + quanto_sacia, 0.0, 100.0)
 
@@ -195,6 +220,7 @@ func reiniciar():
 		recursos[tipo] = 0
 	conhecimentos.clear()
 	construcoes.clear()
+	ferramentas.clear()
 
 # Hora no formato "06:00", de 10 em 10 minutos como num relógio de jogo
 func hora_texto() -> String:
@@ -216,6 +242,7 @@ func salvar():
 		"recursos": recursos,
 		"conhecimentos": conhecimentos,
 		"construcoes": construcoes,
+		"ferramentas": ferramentas,
 	}
 	var arquivo = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	arquivo.store_string(JSON.stringify(dados, "\t"))
@@ -245,6 +272,10 @@ func carregar():
 	for c in dados.get("construcoes", []):
 		if typeof(c) == TYPE_DICTIONARY and CONSTRUCOES.has(c.get("id")):
 			construcoes.append({"id": c.id, "x": float(c.get("x", 0)), "y": float(c.get("y", 0))})
+	ferramentas.clear()
+	for id in dados.get("ferramentas", []):
+		if FERRAMENTAS.has(id):
+			ferramentas.append(id)
 	hora = HORA_ACORDAR
 	carregou_save = true
 

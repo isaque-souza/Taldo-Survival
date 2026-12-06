@@ -1,7 +1,9 @@
 extends StaticBody2D
 
 # Mesa de trabalho: construída pelo jogador no modo construção (tecla B).
-# Fabricar ferramentas nela é o próximo passo da v0.3.
+# E perto dela abre o menu de fabricar ferramentas.
+
+@onready var menu = $CraftMenu
 
 func _ready():
 	add_to_group("interactables")
@@ -10,7 +12,7 @@ func can_interact() -> bool:
 	return true
 
 func interact():
-	Status.avisar("Mesa de trabalho: fabricar ferramentas vem em breve")
+	menu.open()
 
 func _draw():
 	# Sombra

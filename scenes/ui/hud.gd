@@ -8,6 +8,7 @@ extends CanvasLayer
 @onready var madeira_label: Label = %MadeiraLabel
 @onready var stone_label: Label = %StoneLabel
 @onready var aviso_label: Label = %AvisoLabel
+@onready var ferramenta_label: Label = %FerramentaLabel
 
 const AVISO_TEMPO = 2.0
 var _aviso_tween: Tween
@@ -34,3 +35,6 @@ func _process(_delta):
 	dinheiro_label.text = "Dinheiro: $" + str(Status.dinheiro)
 	madeira_label.text = "Madeira: " + str(Status.recursos["madeira"])
 	stone_label.text = "Pedras: " + str(Status.recursos["pedra"])
+
+	var nomes = Status.ferramentas.map(func(id): return Status.FERRAMENTAS[id].nome)
+	ferramenta_label.text = "Ferramentas: " + (", ".join(nomes) if nomes else "nenhuma")
