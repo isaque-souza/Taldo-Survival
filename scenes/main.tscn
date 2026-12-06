@@ -8,7 +8,8 @@
 [ext_resource type="Script" uid="uid://c1qftafexq7vh" path="res://scenes/ui/hud.gd" id="6_7mycd"]
 [ext_resource type="PackedScene" path="res://scenes/world/shop.tscn" id="7_shop"]
 [ext_resource type="PackedScene" path="res://scenes/world/bed.tscn" id="8_bed"]
-[ext_resource type="PackedScene" path="res://scenes/ui/game_over.tscn" id="9_gameover"]
+[ext_resource type="Script" path="res://scenes/world/lapides.gd" id="18_lapides"]
+[ext_resource type="Script" path="res://scenes/world/slime_spawner.gd" id="19_spawner"]
 [ext_resource type="Script" path="res://scenes/world/day_night.gd" id="10_daynight"]
 [ext_resource type="PackedScene" path="res://scenes/world/school.tscn" id="11_school"]
 [ext_resource type="Script" path="res://scenes/world/build_mode.gd" id="12_build"]
@@ -24,6 +25,13 @@ colors = PackedColorArray(0.25, 0.28, 0.5, 1, 0.25, 0.28, 0.5, 1, 0.95, 0.75, 0.
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_fundo"]
 bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_vida"]
+bg_color = Color(0.85, 0.25, 0.25, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -125,6 +133,13 @@ position = Vector2(1050, 520)
 [node name="OreVein2" parent="World/Actors" instance=ExtResource("13_vein")]
 position = Vector2(1120, 400)
 
+[node name="Lapides" type="Node" parent="World"]
+script = ExtResource("18_lapides")
+
+[node name="SlimeSpawner" type="Node2D" parent="World"]
+position = Vector2(1350, 150)
+script = ExtResource("19_spawner")
+
 [node name="BuildMode" type="Node2D" parent="World"]
 script = ExtResource("12_build")
 
@@ -139,13 +154,30 @@ script = ExtResource("6_7mycd")
 offset_left = 20.0
 offset_top = 20.0
 offset_right = 320.0
-offset_bottom = 210.0
+offset_bottom = 240.0
 theme_override_constants/separation = 6
 
 [node name="DiaLabel" type="Label" parent="HUD/Painel"]
 unique_name_in_owner = true
 theme_override_font_sizes/font_size = 22
 text = "Dia 1"
+
+[node name="VidaLinha" type="HBoxContainer" parent="HUD/Painel"]
+theme_override_constants/separation = 10
+
+[node name="VidaTexto" type="Label" parent="HUD/Painel/VidaLinha"]
+custom_minimum_size = Vector2(100, 0)
+theme_override_font_sizes/font_size = 22
+text = "Vida"
+
+[node name="VidaBar" type="ProgressBar" parent="HUD/Painel/VidaLinha"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 22)
+size_flags_vertical = 4
+theme_override_styles/background = SubResource("StyleBox_fundo")
+theme_override_styles/fill = SubResource("StyleBox_vida")
+value = 100.0
+show_percentage = false
 
 [node name="FomeLinha" type="HBoxContainer" parent="HUD/Painel"]
 theme_override_constants/separation = 10
@@ -203,7 +235,5 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
-
-[node name="GameOver" parent="." instance=ExtResource("9_gameover")]
 
 [node name="Inventory" parent="." instance=ExtResource("14_inv")]

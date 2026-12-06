@@ -19,10 +19,12 @@ extends SceneTree
 # Serviços do quadro: entrega encomendas antes de vender na loja e, com a
 # foice, aceita e faz o capinar lote sempre que aparece; com a carroça,
 # faz as entregas (sobe na carroça, vai até a caixa, desce ao voltar).
+# Combate: enquanto espera/anda, ataca slime que chegar perto. Com a espada,
+# aceita limpar praga e caça slimes. Se morrer, vai buscar a lápide.
 
 const VELOCIDADE = 200.0
 const RESERVA_COMIDA = 20  # dinheiro que ele não gasta em conhecimento
-const OBJETIVOS = ["mesa_trabalho", "build_mesa", "machado_pedra", "craft_machado", "picareta", "craft_picareta", "foice", "craft_foice", "carroca", "craft_carroca", "juntar_dinheiro"]
+const OBJETIVOS = ["mesa_trabalho", "build_mesa", "machado_pedra", "craft_machado", "picareta", "craft_picareta", "espada_pedra", "craft_espada", "foice", "craft_foice", "carroca", "craft_carroca", "juntar_dinheiro"]
 
 var s  # Status (autoload)
 var main
@@ -46,6 +48,9 @@ var marcos: Dictionary = {}
 var coletas: Dictionary = {}
 var esperas: float = 0.0
 var servicos_feitos: Dictionary = {}  # id -> quantas vezes
+var mortes: int = 0
+var golpes_levados: int = 0
+var slimes_mortos: int = 0
 
 # Por dia
 var fome_min_dia: float = 100.0
@@ -76,7 +81,9 @@ func _initialize():
 	build = main.get_node("World/BuildMode")
 	quadro_menu = actors.get_node("JobBoard/JobBoardMenu")
 	lote = main.get_node("World/Lote")
-	s.morreu.connect(func(): evento("MORREU de fome"))
+	s.morreu.connect(func():
+		mortes += 1
+		evento("MORREU (%s)" % ("fome" if s.fome <= 0 else "slime")))
 
 	evento("Começo")
 	while s.dia <= max_dias and not s.morto:
@@ -103,13 +110,40 @@ func hora() -> String:
 	return "D%d %s" % [s.dia, s.hora_texto()]
 
 func evento(t: String):
-	log_linhas.append("[%s] %s  (fome %d, energia %d, $%d, mad %d, ped %d, min %d)" % [
-		hora(), t, s.fome, s.energia, s.dinheiro, s.recursos.madeira, s.recursos.pedra, s.recursos.minerio])
+	log_linhas.append("[%s] %s  (vida %d, fome %d, energia %d, $%d, mad %d, ped %d, min %d)" % [
+		hora(), t, s.vida, s.fome, s.energia, s.dinheiro, s.recursos.madeira, s.recursos.pedra, s.recursos.minerio])
 
+# Espera o tempo passar, se defendendo de slimes que chegarem perto
 func esperar(seg: float):
-	await create_timer(seg).timeout
-	while paused and not s.morto:  # menu, sono ou desmaio
+	var timer = create_timer(seg)
+	var vida_antes = s.vida
+	while timer.time_left > 0.0:
+		await physics_frame
+		if not paused:
+			defender()
+	while paused:  # menu, sono, desmaio ou morte
 		await process_frame
+	if s.vida < vida_antes - 5:
+		golpes_levados += 1
+
+func slime_mais_perto(raio: float):
+	var melhor = null
+	for sl in get_nodes_in_group("inimigos"):
+		if sl.is_queued_for_deletion():
+			continue
+		var d = player.global_position.distance_to(sl.global_position)
+		if d < raio:
+			raio = d
+			melhor = sl
+	return melhor
+
+func defender():
+	var sl = slime_mais_perto(player.ATAQUE_ALCANCE - 4)
+	if sl:
+		player.olhando = player.global_position.direction_to(sl.global_position)
+		player.atacar()
+		if sl.is_queued_for_deletion():
+			slimes_mortos += 1
 
 func andar(pos: Vector2):
 	var v = VELOCIDADE * (s.VELOCIDADE_CARROCA if s.montado else 1.0)
@@ -147,11 +181,12 @@ func reserva() -> Dictionary:
 		"craft_picareta": return s.FERRAMENTAS.picareta.custo
 		"craft_foice": return s.FERRAMENTAS.foice.custo
 		"craft_carroca": return s.FERRAMENTAS.carroca.custo
+		"craft_espada": return s.FERRAMENTAS.espada_pedra.custo
 	return {}
 
 func tentar_objetivo():
 	match alvo():
-		"mesa_trabalho", "machado_pedra", "picareta", "foice", "carroca":
+		"mesa_trabalho", "machado_pedra", "picareta", "espada_pedra", "foice", "carroca":
 			if s.dinheiro >= s.CONHECIMENTOS[alvo()].preco + RESERVA_COMIDA:
 				await andar(perto_de(school_menu.get_parent()))
 				school_menu.comprar(alvo())
@@ -175,9 +210,9 @@ func tentar_objetivo():
 					avancar("construiu mesa")
 				else:
 					evento("Falhou ao construir: " + build._motivo)
-		"craft_machado", "craft_picareta", "craft_foice", "craft_carroca":
+		"craft_machado", "craft_picareta", "craft_foice", "craft_carroca", "craft_espada":
 			var id = {"craft_machado": "machado_pedra", "craft_picareta": "picareta",
-				"craft_foice": "foice", "craft_carroca": "carroca"}[alvo()]
+				"craft_foice": "foice", "craft_carroca": "carroca", "craft_espada": "espada_pedra"}[alvo()]
 			if s.tem_recursos(s.FERRAMENTAS[id].custo):
 				await andar(perto_de(mesa))
 				mesa.get_node("CraftMenu").fabricar(id)
@@ -190,7 +225,7 @@ func com_bonus(n) -> bool:
 	return n.ferramenta != "" and s.tem_ferramenta(n.ferramenta) and not n.exige_ferramenta
 
 func custo_energia(n) -> float:
-	return n.energy_cost / 2.0 if com_bonus(n) else n.energy_cost
+	return n.energy_cost * n.BONUS_ENERGIA if com_bonus(n) else n.energy_cost
 
 func pode_coletar(n) -> bool:
 	return n.available and not (n.exige_ferramenta and not s.tem_ferramenta(n.ferramenta))
@@ -206,7 +241,7 @@ func escolher_no():
 	for n in actors.get_children():
 		if n.get("resource_type") == null or not pode_coletar(n):
 			continue
-		var valor = s.PRECOS_VENDA[n.resource_type] * n.amount * (2 if com_bonus(n) else 1)
+		var valor = s.PRECOS_VENDA[n.resource_type] * n.amount * (n.BONUS_QUANTIDADE if com_bonus(n) else 1)
 		var nota = valor / custo_energia(n)
 		if n.resource_type in precisa:
 			nota += 100
@@ -288,6 +323,39 @@ func entregar_pacotes():
 		evento("Entrega ida e volta: %d min de jogo" % int(s.hora - inicio))
 		return
 
+# Morreu: vai até cada lápide e pega tudo de volta
+func recuperar_lapides():
+	for n in main.get_node("World/Lapides")._nos.duplicate():
+		if is_instance_valid(n) and not n.is_queued_for_deletion():
+			await andar(n.global_position + Vector2(0, 20))
+			if is_instance_valid(n) and not n.is_queued_for_deletion():
+				n.interact()
+				evento("Recuperou a lápide")
+
+# Com a espada: aceita limpar praga e vai atrás dos slimes até acabar
+func cacar_slimes():
+	if not s.tem_ferramenta("espada_pedra") or s.vida < 50:
+		return
+	if s.servico_ativo == "" and "limpar_praga" in s.servicos_do_dia:
+		await andar(perto_de(quadro_menu.get_parent()))
+		quadro_menu.aceitar("limpar_praga")
+		evento("Aceitou limpar praga")
+	if s.servico_ativo != "limpar_praga":
+		return
+	var tentativas = 0
+	while s.servico_ativo == "limpar_praga" and s.vida >= 35 and tentativas < 20 and not s.morto:
+		tentativas += 1
+		var sl = slime_mais_perto(INF)
+		if sl == null:
+			await esperar(5.0)
+			continue
+		await andar(sl.global_position + Vector2(-30, 0))
+		await esperar(1.5)  # luta (defender() ataca o que estiver perto)
+	if s.servico_ativo == "" and not "limpar_praga" in s.servicos_do_dia:
+		servicos_feitos["limpar_praga"] = servicos_feitos.get("limpar_praga", 0) + 1
+		servicos_dia += s.SERVICOS.limpar_praga.pagamento
+		evento("Serviço: limpar_praga")
+
 # ---------- loja ----------
 
 func vender_sobras():
@@ -331,7 +399,9 @@ func jogar_dia():
 	while s.hora < s.HORA_PODE_DORMIR and not s.morto and s.dia == dia:
 		fome_min_dia = min(fome_min_dia, s.fome)
 		await cuidar_da_fome()
+		await recuperar_lapides()
 		await tentar_objetivo()
+		await cacar_slimes()
 		await capinar()
 		await entregar_pacotes()
 		var n = escolher_no()
@@ -383,4 +453,5 @@ func relatorio():
 	for m in marcos:
 		print(m, ": ", marcos[m])
 	print("serviços: ", servicos_feitos)
-	print("coletas: ", coletas, "  morreu: ", s.morto, "  dia final: ", s.dia)
+	print("coletas: ", coletas, "  dia final: ", s.dia)
+	print("combate: mortes %d, vezes que apanhou %d, slimes derrotados %d" % [mortes, golpes_levados, slimes_mortos])

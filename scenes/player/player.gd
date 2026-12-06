@@ -5,6 +5,26 @@ extends CharacterBody2D
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 
+# Combate. Espaço ataca num arco à frente; Shift esquiva (rápido e invulnerável).
+const ATAQUE_ALCANCE = 64.0
+const ATAQUE_ESPERA = 0.45
+const ATAQUE_DESENHO = 0.15  # quanto tempo o arco do golpe fica na tela
+const ESQUIVA_DURACAO = 0.2
+const ESQUIVA_VELOCIDADE = 3.0  # × a velocidade normal
+const ESQUIVA_ESPERA = 0.7
+const ESQUIVA_ENERGIA = 6.0
+const INVULNERAVEL_AO_APANHAR = 0.8
+const EMPURRAO = 420.0  # knockback ao levar dano
+
+var olhando := Vector2.DOWN  # última direção andada: o ataque sai para cá
+var _ataque_espera := 0.0
+var _golpe := 0.0
+var _esquiva := 0.0
+var _esquiva_espera := 0.0
+var _esquiva_dir := Vector2.ZERO
+var _invulneravel := 0.0
+var _empurrao := Vector2.ZERO
+
 func _ready():
 	add_to_group("player")
 
@@ -15,6 +35,9 @@ func _physics_process(delta):
 		"move_up",
 		"move_down"
 	)
+	if direction != Vector2.ZERO:
+		olhando = direction.normalized()
+	_atualizar_timers(delta)
 	
 	if direction.y > 0:
 		sprite.play("walk_down")
@@ -29,7 +52,10 @@ func _physics_process(delta):
 		sprite.frame = 0
 
 	var velocidade = speed * (Status.VELOCIDADE_CARROCA if Status.montado else 1.0)
-	velocity = direction * velocidade
+	velocity = direction * velocidade + _empurrao
+	if _esquiva > 0.0:
+		velocity = _esquiva_dir * speed * ESQUIVA_VELOCIDADE
+	_empurrao = _empurrao.move_toward(Vector2.ZERO, EMPURRAO * 4 * delta)
 	var antes = global_position
 	move_and_slide()
 	Status.puxar_carroca(global_position.distance_to(antes))
@@ -38,7 +64,65 @@ func _physics_process(delta):
 		interact_with_nearest()
 	if Input.is_action_just_pressed("carroca"):
 		alternar_carroca()
+	if Input.is_action_just_pressed("atacar"):
+		atacar()
+	if Input.is_action_just_pressed("esquivar"):
+		esquivar(direction)
 	queue_redraw()  # carroça e seta da entrega acompanham o player
+
+func _atualizar_timers(delta):
+	_ataque_espera = max(_ataque_espera - delta, 0.0)
+	_golpe = max(_golpe - delta, 0.0)
+	_esquiva = max(_esquiva - delta, 0.0)
+	_esquiva_espera = max(_esquiva_espera - delta, 0.0)
+	_invulneravel = max(_invulneravel - delta, 0.0)
+	# Pisca enquanto está invulnerável depois de apanhar
+	sprite.modulate.a = 0.4 if _invulneravel > 0.0 and int(_invulneravel * 12) % 2 == 0 else 1.0
+
+func invulneravel() -> bool:
+	return _invulneravel > 0.0 or _esquiva > 0.0
+
+# Acerta todo inimigo no arco à frente (ou colado no player)
+func atacar():
+	if _ataque_espera > 0.0:
+		return
+	if Status.montado:
+		Status.avisar("Desça da carroça para lutar (R)")
+		return
+	_ataque_espera = ATAQUE_ESPERA
+	_golpe = ATAQUE_DESENHO
+	var dano = Status.DANO_ESPADA if Status.tem_ferramenta("espada_pedra") else Status.DANO_SOCO
+	for inimigo in get_tree().get_nodes_in_group("inimigos"):
+		var para = inimigo.global_position - global_position
+		var dist = para.length()
+		if dist > ATAQUE_ALCANCE:
+			continue
+		if dist < 20.0 or para.normalized().dot(olhando) > 0.3:
+			inimigo.levar_golpe(dano, para.normalized())
+
+func esquivar(direcao: Vector2):
+	if _esquiva_espera > 0.0 or Status.montado:
+		return
+	if not Status.gastar_energia(ESQUIVA_ENERGIA):
+		Status.avisar("Cansado demais para esquivar")
+		return
+	_esquiva_dir = direcao.normalized() if direcao != Vector2.ZERO else olhando
+	_esquiva = ESQUIVA_DURACAO
+	_esquiva_espera = ESQUIVA_ESPERA
+
+# Chamado pelos inimigos. origem = de onde veio o golpe (para o empurrão)
+func levar_dano(quantidade: float, origem: Vector2):
+	if invulneravel() or Status.morto:
+		return
+	Status.receber_dano(quantidade)
+	_empurrao = (global_position - origem).normalized() * EMPURRAO
+	_invulneravel = INVULNERAVEL_AO_APANHAR
+
+# Depois de renascer: sem empurrão nem pisca sobrando
+func limpar_combate():
+	_empurrao = Vector2.ZERO
+	_invulneravel = 0.0
+	_esquiva = 0.0
 
 func alternar_carroca():
 	if not Status.alternar_carroca():
@@ -54,6 +138,13 @@ func _draw():
 		draw_circle(Vector2(12, 13), 6, Color("#3B2A1A"))
 		draw_circle(Vector2(-12, 13), 2, Color("#C9A46A"))
 		draw_circle(Vector2(12, 13), 2, Color("#C9A46A"))
+
+	if _golpe > 0.0:
+		# Arco do golpe: mais grosso com espada
+		var largura = 6.0 if Status.tem_ferramenta("espada_pedra") else 3.0
+		var a = olhando.angle()
+		draw_arc(Vector2(0, -12), ATAQUE_ALCANCE * 0.7, a - 1.0, a + 1.0, 12,
+			Color(1, 1, 1, _golpe / ATAQUE_DESENHO), largura)
 
 	var destino = _caixa_destino()
 	if destino:

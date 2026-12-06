@@ -30,11 +30,6 @@ func sleep(foi_desmaio: bool = false):
 
 	# No escuro: passa a noite e mostra o dia novo
 	Status.dormir(foi_desmaio)
-	if Status.morto:
-		# Morreu de fome durante a noite: a tela de game over assume daqui
-		hide()
-		sleeping = false
-		return
 
 	dia_label.text = "Dia %d" % Status.dia
 	if foi_desmaio:
@@ -71,15 +66,46 @@ func cochilar():
 	await tween.finished
 
 	Status.cochilar()
-	if Status.morto:
-		hide()
-		sleeping = false
-		return
 
 	dia_label.text = "Você cochilou...\n\n%s" % Status.hora_texto()
 	tween = create_tween()
 	tween.tween_property(dia_label, "modulate:a", 1.0, 0.3)
 	await get_tree().create_timer(ESPERA_NO_ESCURO).timeout
+
+	tween = create_tween()
+	tween.set_parallel()
+	tween.tween_property(fundo, "modulate:a", 0.0, FADE_TEMPO)
+	tween.tween_property(dia_label, "modulate:a", 0.0, FADE_TEMPO)
+	await tween.finished
+
+	hide()
+	get_tree().paused = false
+	sleeping = false
+
+# Morreu: escurece, acorda na cama no dia seguinte. Os itens ficaram na lápide.
+func morrer():
+	if sleeping:
+		return
+	sleeping = true
+	get_tree().paused = true
+
+	fundo.modulate.a = 0.0
+	dia_label.modulate.a = 0.0
+	show()
+
+	var tween = create_tween()
+	tween.tween_property(fundo, "modulate:a", 1.0, FADE_TEMPO)
+	await tween.finished
+
+	Status.renascer()
+	_levar_player_para_cama()
+	var player = get_tree().get_first_node_in_group("player")
+	if player:
+		player.limpar_combate()
+	dia_label.text = "Você morreu...\nO que carregava ficou na lápide.\n\nDia %d" % Status.dia
+	tween = create_tween()
+	tween.tween_property(dia_label, "modulate:a", 1.0, 0.3)
+	await get_tree().create_timer(ESPERA_NO_ESCURO * 2).timeout
 
 	tween = create_tween()
 	tween.set_parallel()

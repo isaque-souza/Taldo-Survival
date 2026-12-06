@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/world/lapide.gd" id="1_lapide"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lapide"]
+size = Vector2(22, 10)
+
+[node name="Lapide" type="StaticBody2D"]
+script = ExtResource("1_lapide")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_lapide")

@@ -9,10 +9,13 @@ extends StaticBody2D
 @export var energy_cost: float = 10.0
 @export var respawn_time: float = 30.0
 # Ferramenta que ajuda a coletar (id de Status.FERRAMENTAS). Com ela,
-# rende 2× e gasta metade da energia. Vazio = nenhuma ajuda.
+# rende BONUS_QUANTIDADE× e gasta BONUS_ENERGIA da energia. Vazio = nenhuma ajuda.
 @export var ferramenta: String = ""
 # true = sem a ferramenta não dá para coletar (ex.: veio de minério sem picareta)
 @export var exige_ferramenta: bool = false
+
+const BONUS_QUANTIDADE = 2
+const BONUS_ENERGIA = 0.75
 
 var available: bool = true
 
@@ -35,8 +38,8 @@ func interact():
 	var custo = energy_cost
 	var quantidade = amount
 	if tem and not exige_ferramenta:  # bônus só onde a ferramenta é opcional
-		custo /= 2.0
-		quantidade *= 2
+		custo *= BONUS_ENERGIA
+		quantidade *= BONUS_QUANTIDADE
 
 	if not Status.gastar_energia(custo):
 		Status.avisar("Cansado demais para coletar!")

@@ -2,12 +2,14 @@ extends StaticBody2D
 
 # Cama: F perto dela dorme (depois das 18:00) e começa um novo dia.
 # De dia, com pouca energia, dá para cochilar algumas horas.
+# Quem morre acorda aqui (a última cama em que dormiu).
 
 @onready var sleep_screen = $SleepScreen
 
 func _ready():
 	add_to_group("interactables")
 	Status.desmaiou.connect(_on_desmaiou)
+	Status.morreu.connect(sleep_screen.morrer)
 	if Status.carregou_save:
 		_colocar_player_ao_lado.call_deferred()  # espera a cena terminar de montar
 

@@ -2,6 +2,7 @@ extends CanvasLayer
 
 # O "%" pega o nó pelo nome único na cena, não importa onde ele esteja
 @onready var dia_label: Label = %DiaLabel
+@onready var vida_bar: ProgressBar = %VidaBar
 @onready var fome_bar: ProgressBar = %FomeBar
 @onready var energia_bar: ProgressBar = %EnergiaBar
 @onready var dinheiro_label: Label = %DinheiroLabel
@@ -27,6 +28,7 @@ func _mostrar_aviso(texto: String):
 func _process(_delta):
 	# Lê o Status (autoload) todo frame e atualiza a tela
 	dia_label.text = "Dia %d · %s" % [Status.dia, Status.hora_texto()]
+	vida_bar.value = Status.vida
 	fome_bar.value = Status.fome
 	energia_bar.value = Status.energia
 	dinheiro_label.text = "Dinheiro: $" + str(Status.dinheiro)

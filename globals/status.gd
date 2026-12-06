@@ -1,7 +1,9 @@
 extends Node
 
-# Avisa quem estiver ouvindo (a tela de game over) que a fome zerou
+# A vida zerou: a cama faz a transição e o player acorda nela no dia seguinte
 signal morreu
+# Uma lápide apareceu ou foi recuperada (o nó Lapides redesenha o mapa)
+signal lapides_mudaram
 # Passou das 2:00 sem dormir: a cama cuida de levar o player de volta
 signal desmaiou
 # Mensagem curta para mostrar na tela (o HUD escuta)
@@ -14,6 +16,21 @@ const FOME_POR_SEGUNDO = 0.2  # zera em ~8 min (antes 0.5: ~3 min)
 # Energia cai pouco sozinha: quem gasta é o trabalho (coletar). Antes era 0.2
 # e a energia acabava por volta das 7h, deixando o resto do dia sem nada a fazer.
 const ENERGIA_POR_SEGUNDO = 0.03
+
+# Vida: com fome em 0 ela cai aos poucos (~2 min reais até morrer).
+# Bem alimentado (fome acima de VIDA_REGEN_FOME), ela volta devagar sozinha.
+const VIDA_MAX = 100.0
+const DANO_FOME_POR_SEGUNDO = 0.8
+const VIDA_REGEN_FOME = 50.0
+const VIDA_REGEN_POR_SEGUNDO = 0.15
+const VIDA_COCHILO = 20.0
+# Ao morrer: acorda na cama no dia seguinte com isto de vida/energia/fome mínima
+const VIDA_AO_RENASCER = 60.0
+const ENERGIA_AO_RENASCER = 50.0
+const FOME_AO_RENASCER = 40.0
+# Dano do ataque: com espada ou no soco
+const DANO_ESPADA = 20.0
+const DANO_SOCO = 6.0
 
 # Relógio: quantos minutos do jogo passam a cada segundo real
 const MINUTOS_POR_SEGUNDO = 2.0
@@ -39,6 +56,7 @@ const PRECOS_VENDA = {
 	"madeira": 4,
 	"pedra": 6,
 	"minerio": 30,  # vale a viagem e a energia extra do veio
+	"gosma": 8,  # cai do slime
 }
 
 # Nome para mostrar na tela (o id fica sem acento)
@@ -46,6 +64,7 @@ const NOMES_RECURSOS = {
 	"madeira": "Madeira",
 	"pedra": "Pedra",
 	"minerio": "Minério",
+	"gosma": "Gosma",
 }
 
 # O que a Escola de Ofícios ensina: id -> nome, preço e o que destrava.
@@ -76,6 +95,11 @@ const CONHECIMENTOS = {
 		"preco": 250,
 		"descricao": "Fabricar na mesa com 20 madeiras e 8 pedras. Destrava entregas",
 	},
+	"espada_pedra": {
+		"nome": "Espada de pedra",
+		"preco": 70,
+		"descricao": "Fabricar na mesa com 4 madeiras e 5 pedras. Destrava limpar praga",
+	},
 }
 
 # O que dá para colocar no mapa no modo construção (tecla B).
@@ -94,12 +118,12 @@ const FERRAMENTAS = {
 	"machado_pedra": {
 		"nome": "Machado de pedra",
 		"custo": {"madeira": 5, "pedra": 3},
-		"efeito": "Árvore rende 2× e gasta metade da energia",
+		"efeito": "Árvore rende 2× e gasta menos energia",
 	},
 	"picareta": {
 		"nome": "Picareta",
 		"custo": {"madeira": 3, "pedra": 6},
-		"efeito": "Pedra rende 2× com metade da energia; minera veios de minério",
+		"efeito": "Pedra rende 2× com menos energia; minera veios de minério",
 	},
 	"foice": {
 		"nome": "Foice",
@@ -110,6 +134,11 @@ const FERRAMENTAS = {
 		"nome": "Carroça",
 		"custo": {"madeira": 20, "pedra": 8},
 		"efeito": "Tecla R: sobe e desce. Anda bem mais rápido; exigida nas entregas",
+	},
+	"espada_pedra": {
+		"nome": "Espada de pedra",
+		"custo": {"madeira": 4, "pedra": 5},
+		"efeito": "Espaço ataca mais forte (sem ela é só um soco)",
 	},
 }
 
@@ -125,6 +154,7 @@ const ENERGIA_CARROCA_POR_PIXEL = 0.003
 # tipo "capinar": aceita no quadro, corta todo o mato do lote e recebe ao terminar.
 # tipo "entrega": aceita no quadro, leva o pacote até a caixa de correio
 # "destino" até as 18:00 e recebe lá. Passou do prazo, o serviço falha.
+# tipo "praga": aceita no quadro, derrota PRAGA_SLIMES slimes e recebe ao terminar.
 # "exige" com id de ferramenta pede a ferramenta pronta; senão, o conhecimento.
 # O pagamento de encomenda fica acima do que a loja paga pelos mesmos recursos.
 const SERVICOS_POR_DIA = 3
@@ -157,14 +187,20 @@ const SERVICOS = {
 		"nome": "Entrega: vila do norte", "tipo": "entrega", "exige": "carroca",
 		"destino": "norte", "pagamento": 40,
 	},
+	"limpar_praga": {
+		"nome": "Limpar a praga de slimes", "tipo": "praga", "exige": "espada_pedra",
+		"pagamento": 90,
+	},
 }
 const NOMES_DESTINOS = {"leste": "Sítio do leste", "sul": "Casa do sul", "norte": "Vila do norte"}
 # Tufos de mato no lote e energia por tufo (8 × 5 = 40 de energia por serviço)
 const MATO_TUFOS = 8
 const MATO_ENERGIA = 5.0
+const PRAGA_SLIMES = 4
 
 var fome: float = 100.0
 var energia: float = 100.0
+var vida: float = VIDA_MAX
 var dinheiro: int = 0
 var dia: int = 1
 # Minutos desde a meia-noite do dia atual. Passa de 1440 depois da meia-noite
@@ -172,6 +208,7 @@ var dia: int = 1
 var hora: float = HORA_ACORDAR
 var morto: bool = false
 var _desmaio_avisado: bool = false
+var _fome_avisada: bool = false
 # true quando a partida veio de um save (o player começa ao lado da cama)
 var carregou_save: bool = false
 
@@ -180,6 +217,7 @@ var recursos: Dictionary = {
 	"madeira": 0,
 	"pedra": 0,
 	"minerio": 0,
+	"gosma": 0,
 }
 
 # Ids dos conhecimentos já comprados na Escola de Ofícios
@@ -197,6 +235,11 @@ var servicos_do_dia: Array = []
 var servico_ativo: String = ""
 # Tufos de mato que faltam cortar no lote (0 = lote limpo)
 var mato_restante: int = 0
+# Slimes que faltam no serviço de limpar praga
+var slimes_restantes: int = 0
+
+# Onde você morreu e o que ficou lá: [{"x", "y", "recursos": {...}, "ferramentas": [...]}]
+var lapides: Array = []
 
 # Em cima da carroça (não vai para o save: a partida começa a pé)
 var montado: bool = false
@@ -216,7 +259,17 @@ func _process(delta):
 
 	fome = clamp(fome, 0.0, 100.0)
 	energia = clamp(energia, 0.0, 100.0)
-	_checar_morte()
+	if fome <= 0.0:
+		if not _fome_avisada:
+			_fome_avisada = true
+			avisar("Faminto! Você está perdendo vida")
+		receber_dano(DANO_FOME_POR_SEGUNDO * delta)
+	else:
+		_fome_avisada = false
+		if fome >= VIDA_REGEN_FOME:
+			vida = min(vida + VIDA_REGEN_POR_SEGUNDO * delta, VIDA_MAX)
+	if morto:
+		return
 
 	if hora >= HORA_PODE_DORMIR and servico_ativo != "" and SERVICOS[servico_ativo].tipo == "entrega":
 		_falhar_entrega()
@@ -225,11 +278,59 @@ func _process(delta):
 		_desmaio_avisado = true
 		desmaiou.emit()
 
-func _checar_morte():
-	if fome <= 0.0 and not morto:
-		morto = true
-		apagar_save()  # morreu: a próxima partida começa do zero
-		morreu.emit()
+func receber_dano(quantidade: float):
+	if morto:
+		return
+	vida = max(vida - quantidade, 0.0)
+	if vida <= 0.0:
+		_morrer()
+
+# Tudo que carregava (recursos e ferramentas) fica numa lápide onde morreu.
+# O dinheiro e os conhecimentos ficam com você.
+func _morrer():
+	morto = true
+	montado = false
+	var player = get_tree().get_first_node_in_group("player")
+	var pos = player.global_position if player else Vector2.ZERO
+	var guardado = {}
+	for tipo in recursos:
+		if recursos[tipo] > 0:
+			guardado[tipo] = recursos[tipo]
+		recursos[tipo] = 0
+	if not guardado.is_empty() or not ferramentas.is_empty():
+		lapides.append({"x": pos.x, "y": pos.y, "recursos": guardado, "ferramentas": ferramentas.duplicate()})
+	ferramentas.clear()
+	# Serviço com prazo ou que exige ferramenta não sobrevive à morte
+	if servico_ativo != "" and SERVICOS[servico_ativo].tipo in ["entrega", "praga"]:
+		servicos_do_dia.erase(servico_ativo)
+		servico_ativo = ""
+	lapides_mudaram.emit()
+	morreu.emit()
+
+# Pega de volta o que estava na lápide
+func recuperar_lapide(lapide: Dictionary):
+	if not lapide in lapides:
+		return
+	for tipo in lapide.recursos:
+		adicionar_recurso(tipo, int(lapide.recursos[tipo]))
+	for id in lapide.ferramentas:
+		if not tem_ferramenta(id):
+			ferramentas.append(id)
+	lapides.erase(lapide)
+	avisar("Itens recuperados da lápide")
+	lapides_mudaram.emit()
+
+# Depois da morte: acorda na cama no dia seguinte (quem chama é a SleepScreen)
+func renascer():
+	vida = VIDA_AO_RENASCER
+	energia = ENERGIA_AO_RENASCER
+	fome = max(fome, FOME_AO_RENASCER)
+	dia += 1
+	hora = HORA_ACORDAR
+	_desmaio_avisado = false
+	morto = false
+	sortear_servicos()
+	salvar()
 
 # Tenta gastar energia. Retorna false se não tiver o suficiente.
 func gastar_energia(quantidade: float) -> bool:
@@ -365,6 +466,8 @@ func aceitar_servico(id: String) -> bool:
 	servico_ativo = id
 	if tipo == "capinar":
 		mato_restante = MATO_TUFOS
+	elif tipo == "praga":
+		slimes_restantes = PRAGA_SLIMES
 	servicos_mudaram.emit()
 	return true
 
@@ -384,6 +487,17 @@ func entregar_pacote(destino: String) -> bool:
 		return false
 	_concluir(servico_ativo)
 	return true
+
+# Um slime derrotado conta para o serviço de praga, se estiver ativo
+func matou_slime():
+	if servico_ativo != "limpar_praga" or slimes_restantes <= 0:
+		return
+	slimes_restantes -= 1
+	if slimes_restantes == 0:
+		_concluir(servico_ativo)
+	else:
+		avisar("Praga: faltam %d slimes" % slimes_restantes)
+		servicos_mudaram.emit()
 
 func _falhar_entrega():
 	avisar("Entrega atrasada: o serviço foi cancelado")
@@ -417,25 +531,27 @@ func cochilar():
 	hora = fim
 	fome = clamp(fome - FOME_POR_SEGUNDO * segundos, 0.0, 100.0)
 	energia = clamp(energia + COCHILO_ENERGIA, 0.0, 100.0)
-	_checar_morte()
+	if fome > 0.0:
+		vida = min(vida + VIDA_COCHILO, VIDA_MAX)
 
 # Passa a noite: energia cheia (ou só metade, se desmaiou),
-# um pouco mais de fome e começa um novo dia
+# um pouco mais de fome e começa um novo dia. Vida enche se não estiver faminto.
 func dormir(foi_desmaio: bool = false):
 	energia = ENERGIA_AO_DESMAIAR if foi_desmaio else 100.0
+	if fome > 0.0:
+		vida = VIDA_MAX
 	fome = clamp(fome - FOME_AO_DORMIR, 0.0, 100.0)
 	dia += 1
 	hora = HORA_ACORDAR
 	_desmaio_avisado = false
-	_checar_morte()
-	if not morto:
-		sortear_servicos()
-		salvar()
+	sortear_servicos()
+	salvar()
 
 # Volta tudo ao começo para uma partida nova
 func reiniciar():
 	fome = 100.0
 	energia = 100.0
+	vida = VIDA_MAX
 	dinheiro = 0
 	dia = 1
 	hora = HORA_ACORDAR
@@ -449,6 +565,8 @@ func reiniciar():
 	ferramentas.clear()
 	servico_ativo = ""
 	mato_restante = 0
+	slimes_restantes = 0
+	lapides.clear()
 	montado = false
 	sortear_servicos()
 
@@ -468,6 +586,7 @@ func salvar():
 		"dia": dia,
 		"fome": fome,
 		"energia": energia,
+		"vida": vida,
 		"dinheiro": dinheiro,
 		"recursos": recursos,
 		"conhecimentos": conhecimentos,
@@ -476,6 +595,8 @@ func salvar():
 		"servicos_do_dia": servicos_do_dia,
 		"servico_ativo": servico_ativo,
 		"mato_restante": mato_restante,
+		"slimes_restantes": slimes_restantes,
+		"lapides": lapides,
 	}
 	var arquivo = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	arquivo.store_string(JSON.stringify(dados, "\t"))
@@ -492,6 +613,7 @@ func carregar():
 	dia = int(dados.get("dia", 1))
 	fome = dados.get("fome", 100.0)
 	energia = dados.get("energia", 100.0)
+	vida = dados.get("vida", VIDA_MAX)
 	dinheiro = int(dados.get("dinheiro", 0))
 	for tipo in recursos:
 		recursos[tipo] = int(dados.get("recursos", {}).get(tipo, 0))
@@ -519,6 +641,20 @@ func carregar():
 	if servico_ativo != "" and SERVICOS[servico_ativo].tipo == "entrega":
 		servico_ativo = ""  # o save é feito ao dormir, depois do prazo: entrega não sobrevive
 	mato_restante = int(dados.get("mato_restante", 0)) if servico_ativo == "capinar_lote" else 0
+	slimes_restantes = int(dados.get("slimes_restantes", 0)) if servico_ativo == "limpar_praga" else 0
+	lapides.clear()
+	for l in dados.get("lapides", []):
+		if typeof(l) != TYPE_DICTIONARY:
+			continue
+		var guardado = {}
+		for tipo in l.get("recursos", {}):
+			if recursos.has(tipo):
+				guardado[tipo] = int(l.recursos[tipo])
+		var ferr = []
+		for id in l.get("ferramentas", []):
+			if FERRAMENTAS.has(id):
+				ferr.append(id)
+		lapides.append({"x": float(l.get("x", 0)), "y": float(l.get("y", 0)), "recursos": guardado, "ferramentas": ferr})
 	hora = HORA_ACORDAR
 	carregou_save = true
 

@@ -54,6 +54,9 @@ func _montar_lista():
 			if info.tipo == "capinar":
 				detalhe.text = "Faltam %d tufos de mato no lote. Paga $%d ao terminar" % [
 					Status.mato_restante, info.pagamento]
+			elif info.tipo == "praga":
+				detalhe.text = "Faltam %d slimes (floresta a leste). Paga $%d ao terminar" % [
+					Status.slimes_restantes, info.pagamento]
 			else:
 				detalhe.text = "Leve o pacote até: %s (siga a seta). Prazo: 18:00" % 					Status.NOMES_DESTINOS[info.destino]
 		else:
@@ -62,6 +65,8 @@ func _montar_lista():
 			botao.disabled = Status.servico_ativo != ""
 			if info.tipo == "capinar":
 				detalhe.text = "Aceitar e cortar o mato do lote (precisa de foice)"
+			elif info.tipo == "praga":
+				detalhe.text = "Derrotar %d slimes na floresta a leste" % Status.PRAGA_SLIMES
 			else:
 				detalhe.text = "Levar um pacote de carroça até as 18:00"
 			if Status.servico_ativo != "":
@@ -83,6 +88,8 @@ func aceitar(id: String):
 	if Status.aceitar_servico(id):
 		if Status.SERVICOS[id].tipo == "capinar":
 			aviso_label.text = "Aceito! O mato apareceu no lote"
+		elif Status.SERVICOS[id].tipo == "praga":
+			aviso_label.text = "Aceito! Os slimes ficam na floresta a leste"
 		else:
 			aviso_label.text = "Aceito! Siga a seta até o destino"
 	else:

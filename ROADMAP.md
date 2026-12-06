@@ -41,7 +41,7 @@ _Os nomes de chefes e regiões são provisórios._
 | Conhecimento | Custa | Destrava | Efeito |
 |---|---|---|---|
 | Foice | $25 | Fabricar a foice | Serviço de capinar lote |
-| Machado de pedra | $40 | Fabricar com 5 madeiras e 3 pedras | Árvore rende 2× e gasta metade da energia |
+| Machado de pedra | $40 | Fabricar com 5 madeiras e 3 pedras | Árvore rende 2× e gasta menos energia |
 | Picareta | $80 | Fabricar a picareta | Minerar minério, que vale mais na loja |
 | Serraria | $150 | Construir a máquina | Madeira vira tábua, que vale 3× mais |
 | Fornalha | $250 | Construir a máquina | Minério vira lingote, para ferramentas melhores |
@@ -100,13 +100,13 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 - [x] Encomendas: entregar recursos no quadro, pagando mais que a loja
 - [x] Fazer entregas (exige meio de transporte): carroça fabricada na mesa, tecla R
 - [x] Serviços novos aparecem conforme você aprende mais coisas
-- [ ] Rever o bônus das ferramentas (hoje 4× mais eficientes) quando houver onde gastar; robô com serviços: ~$300/dia e $4,2k no dia 20, dinheiro só acumula
+- [x] Rever o bônus das ferramentas: de 4× para ~2,7× (rende 2×, gasta 75% da energia); robô: ~$230/dia, dinheiro ainda só acumula até ter aluguel/casa
 
 ### v0.5 · Perigo
-- [ ] Vida e combate básico: ataque, esquiva, knockback, invulnerabilidade curta ao levar dano
-- [ ] Slimes na floresta, mais numerosos à noite; mobs param de perseguir longe do território
-- [ ] Conhecimento de arma e serviço de limpar praga
-- [ ] Morte menos punitiva: volta na cama e perde o que carregava, numa mochila que dá para recuperar
+- [x] Vida e combate básico: ataque (Espaço), esquiva (Shift), knockback, invulnerabilidade curta ao levar dano; fome em 0 tira vida
+- [x] Slimes na floresta a leste, mais numerosos à noite; param de perseguir longe do território; largam gosma
+- [x] Conhecimento de arma (espada de pedra) e serviço de limpar praga
+- [x] Morte menos punitiva: volta na cama e o que carregava fica numa lápide que dá para recuperar
 
 ### v0.6 · Primeiro chefe
 - [ ] Raiz Antiga bloqueia a passagem para as colinas

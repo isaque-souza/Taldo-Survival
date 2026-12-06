@@ -28,6 +28,8 @@ func _draw():
 		"minerio": _pedra(c, Color("#55595C"), Color("#7C8285"), true)
 		"machado_pedra": _machado(c)
 		"picareta": _picareta(c)
+		"espada_pedra": _espada(c)
+		"gosma": _gosma(c)
 
 	if quantidade > 0:
 		var fonte = ThemeDB.fallback_font
@@ -64,6 +66,19 @@ func _machado(c: Vector2):
 	draw_colored_polygon(PackedVector2Array([
 		c + Vector2(4, -18), c + Vector2(18, -12), c + Vector2(14, 0), c + Vector2(4, -8),
 	]), Color("#8A8F92"))
+
+func _espada(c: Vector2):
+	draw_line(c + Vector2(-14, 14), c + Vector2(-6, 6), Color("#8A6238"), 5.0)
+	draw_line(c + Vector2(-12, 2), c + Vector2(-2, 12), Color("#5C3A20"), 4.0)
+	draw_colored_polygon(PackedVector2Array([
+		c + Vector2(-8, 4), c + Vector2(14, -18), c + Vector2(18, -18), c + Vector2(18, -14), c + Vector2(-4, 8),
+	]), Color("#9AA0A3"))
+
+func _gosma(c: Vector2):
+	draw_set_transform(c + Vector2(0, 6), 0, Vector2(1.4, 1))
+	draw_circle(Vector2.ZERO, 11, Color("#5FBF4A"))
+	draw_set_transform(Vector2.ZERO)
+	draw_circle(c + Vector2(-6, 2), 3, Color(1, 1, 1, 0.5))
 
 func _picareta(c: Vector2):
 	draw_line(c + Vector2(-10, 16), c + Vector2(6, -10), Color("#8A6238"), 4.0)
