@@ -254,7 +254,7 @@ func tentar_objetivo():
 					salarios += s.SALARIO_FUNCIONARIO
 					avancar("contratou funcionário")
 		"comprar_casa":
-			if s.dinheiro >= s.CASA_PRECO + s.ALUGUEL + RESERVA_COMIDA and s.divida == 0:
+			if s.dinheiro >= s.CASA_PRECO + s.aluguel_valor + RESERVA_COMIDA and s.divida == 0:
 				await andar(perto_de(imobiliaria_menu.get_parent()))
 				imobiliaria_menu.comprar()
 				if s.casa_comprada:

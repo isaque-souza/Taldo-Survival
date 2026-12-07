@@ -165,6 +165,10 @@ const FUNCIONARIO_SAIDA = 17 * 60
 # a cama não deixa mais dormir (só desmaiar às 2:00) até pagar a dívida
 # na imobiliária. A casa própria acaba com o aluguel.
 const ALUGUEL = 100
+# Reajuste a cada cobrança ($100, $200, $300...): a renda cresce muito depois
+# da primeira empresa (robô: ~$300/dia a partir do dia 10) e um aluguel fixo
+# deixava de pesar. Assim a pressão acompanha e a casa própria vira a saída.
+const ALUGUEL_AUMENTO = 100
 const ALUGUEL_DIAS = 7
 const MULTA_ATRASO = 15
 const DIAS_ATE_DESPEJO = 3
@@ -297,6 +301,7 @@ var _serrar_progresso: float = 0.0
 # Moradia: dia do próximo aluguel, quanto está devendo, há quantas manhãs,
 # se foi despejado, se comprou a casa e se ela já está construída
 var aluguel_dia: int = 1 + ALUGUEL_DIAS
+var aluguel_valor: int = ALUGUEL  # quanto será a próxima cobrança
 var divida: int = 0
 var dias_atraso: int = 0
 var despejado: bool = false
@@ -664,10 +669,12 @@ func _cobrar_aluguel():
 	if dia < aluguel_dia:
 		return
 	aluguel_dia += ALUGUEL_DIAS
-	if divida == 0 and gastar_dinheiro(ALUGUEL):
-		avisar("Aluguel pago: -$%d" % ALUGUEL)
+	var valor = aluguel_valor
+	aluguel_valor += ALUGUEL_AUMENTO
+	if divida == 0 and gastar_dinheiro(valor):
+		avisar("Aluguel pago: -$%d (o próximo será $%d)" % [valor, aluguel_valor])
 		return
-	divida += ALUGUEL
+	divida += valor
 	if dias_atraso == 0:
 		avisar("Sem dinheiro para o aluguel: deve $%d" % divida)
 
@@ -704,7 +711,7 @@ func moradia_texto() -> String:
 		return "Despejado! Deve $%d" % divida
 	if divida > 0:
 		return "Aluguel atrasado: $%d" % divida
-	return "Aluguel: $%d no dia %d" % [ALUGUEL, aluguel_dia]
+	return "Aluguel: $%d no dia %d" % [aluguel_valor, aluguel_dia]
 
 # Sobe ou desce da carroça. Retorna false se não tiver carroça.
 func alternar_carroca() -> bool:
@@ -870,6 +877,7 @@ func reiniciar():
 	tabuas_hoje = 0
 	_serrar_progresso = 0.0
 	aluguel_dia = 1 + ALUGUEL_DIAS
+	aluguel_valor = ALUGUEL
 	divida = 0
 	dias_atraso = 0
 	despejado = false
@@ -909,6 +917,7 @@ func salvar():
 		"serraria_caixa": serraria_caixa,
 		"funcionario": funcionario,
 		"aluguel_dia": aluguel_dia,
+		"aluguel_valor": aluguel_valor,
 		"divida": divida,
 		"dias_atraso": dias_atraso,
 		"despejado": despejado,
@@ -978,6 +987,7 @@ func carregar():
 	funcionario = bool(dados.get("funcionario", false))
 	# Save de antes do aluguel: o primeiro vence uma semana depois do dia salvo
 	aluguel_dia = int(dados.get("aluguel_dia", dia + ALUGUEL_DIAS))
+	aluguel_valor = int(dados.get("aluguel_valor", ALUGUEL))
 	divida = int(dados.get("divida", 0))
 	dias_atraso = int(dados.get("dias_atraso", 0))
 	despejado = bool(dados.get("despejado", false))

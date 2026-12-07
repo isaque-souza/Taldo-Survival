@@ -42,7 +42,7 @@ func _montar_lista():
 		else:
 			_dica("Cada manhã de atraso soma $%d. Com %d manhãs, despejo." % [Status.MULTA_ATRASO, Status.DIAS_ATE_DESPEJO])
 	else:
-		_dica("O aluguel de $%d sai do seu bolso a cada %d dias, de manhã." % [Status.ALUGUEL, Status.ALUGUEL_DIAS])
+		_dica("O aluguel sai do seu bolso a cada %d dias, de manhã,\ne sobe $%d a cada cobrança. A casa própria acaba com ele." % [Status.ALUGUEL_DIAS, Status.ALUGUEL_AUMENTO])
 
 	# Casa própria
 	itens.add_child(HSeparator.new())

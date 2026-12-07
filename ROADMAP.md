@@ -119,15 +119,18 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 - [ ] Jogar 15 minutos com a serraria e ver se compensa (robô: caixa de ~$100–170/dia depois do salário, mas falta madeira no estoque)
 
 ### v0.8 · Moradia
-- [x] Aluguel: $100 a cada 7 dias, cobrado de manhã; sem dinheiro vira dívida, +$15 por manhã de atraso e despejo na 3ª (a cama só volta depois de pagar na imobiliária)
+- [x] Aluguel: a cada 7 dias (começa em $100 e sobe $100 por cobrança), cobrado de manhã; sem dinheiro vira dívida, +$15 por manhã de atraso e despejo na 3ª (a cama só volta depois de pagar na imobiliária)
 - [x] Imobiliária na cidade: ver o aluguel, pagar a dívida e comprar a casa
 - [x] Casa própria: $3000 na imobiliária + construir com B (30 madeiras, 20 pedras, 2 barras de ferro); a cama vai para ela, o aluguel acaba e a noite custa 10 de fome em vez de 20
 - [ ] Jogar 15 minutos e ver se o aluguel aperta no começo (robô: atrasou uma vez no dia 8; casa comprada no dia 20 e pronta no 24)
 
 ### v1.0 · Lançamento  ← você está aqui
 - [x] Menu inicial, tela de pausa e configurações (tela inicial com continuar/novo jogo; Esc pausa; tela cheia, VSync, volume e lista de controles em `user://config.cfg`)
-- [ ] Arte própria ou pacote de sprites consistente
+- [ ] Arte própria ou pacote de sprites consistente (lista, tamanhos e prompts em `art/ARTE.md`)
 - [ ] Balanceamento: jogar várias partidas do zero até a primeira empresa
+  - [x] Robô, 5 partidas: primeira empresa sempre no dia 10, nenhuma morte em 30 dias; depois dela a renda pula para ~$300/dia e o aluguel fixo deixava de pesar
+  - [x] Aluguel sobe $100 a cada cobrança ($100, $200, $300...): casa comprada no dia 20–21 e pronta no 23–26, com a cobrança de $300 chegando logo depois da compra
+  - [ ] Jogar de verdade (o robô joga melhor que uma pessoa) e ajustar o começo: nos dias 1–5 a energia acaba em ~1h de jogo e o dia vira 3 cochilos
 - [ ] Exportar para Mac e Windows e mandar para os amigos
 
 ### Depois do 1.0
