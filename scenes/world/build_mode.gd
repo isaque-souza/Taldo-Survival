@@ -108,7 +108,12 @@ func _posicao_no_grid(pos: Vector2) -> Vector2:
 
 # Retorna "" se dá para colocar, ou o motivo de não dar
 func _checar_lugar() -> String:
-	var info = Status.CONSTRUCOES[_opcoes[_escolha]]
+	var id = _opcoes[_escolha]
+	var info = Status.CONSTRUCOES[id]
+	if info.get("unica", false):
+		for c in Status.construcoes:
+			if c.id == id:
+				return "Você já tem uma " + info.nome.to_lower()
 	if not Status.tem_recursos(info.custo):
 		return "Faltam recursos: precisa de " + Status.custo_texto(info.custo)
 

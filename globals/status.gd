@@ -58,6 +58,7 @@ const PRECOS_VENDA = {
 	"minerio": 30,  # vale a viagem e a energia extra do veio
 	"gosma": 8,  # cai do slime
 	"barra_ferro": 80,  # fornalha: 2 minérios ($60) + 1 madeira
+	"tabua": 12,  # serraria: 3× a madeira
 }
 
 # Nome para mostrar na tela (o id fica sem acento)
@@ -67,6 +68,7 @@ const NOMES_RECURSOS = {
 	"minerio": "Minério",
 	"gosma": "Gosma",
 	"barra_ferro": "Barra de ferro",
+	"tabua": "Tábua",
 }
 
 # O que a Escola de Ofícios ensina: id -> nome, preço e o que destrava.
@@ -107,6 +109,11 @@ const CONHECIMENTOS = {
 		"preco": 150,
 		"descricao": "Construir com 15 pedras e 3 minérios (tecla B). Funde barras de ferro",
 	},
+	"serraria": {
+		"nome": "Licença de serraria",
+		"preco": 200,
+		"descricao": "Construir com 25 madeiras e 10 pedras (tecla B). Madeira vira tábua; dá para contratar",
+	},
 }
 
 # O que dá para colocar no mapa no modo construção (tecla B).
@@ -122,11 +129,28 @@ const CONSTRUCOES = {
 		"cena": "res://scenes/world/furnace.tscn",
 		"custo": {"pedra": 15, "minerio": 3},
 	},
+	# Só uma serraria: o estoque, o caixa e o funcionário ficam no Status
+	"serraria": {
+		"nome": "Serraria",
+		"cena": "res://scenes/world/sawmill.tscn",
+		"custo": {"madeira": 25, "pedra": 10},
+		"unica": true,
+	},
 }
 
 # Fornalha: cada uso funde isto numa barra de ferro
 const FUNDIR_CUSTO = {"minerio": 2, "madeira": 1}
 const FUNDIR_ENERGIA = 5.0
+# Serraria: serrar na mão gasta energia por tábua
+const SERRAR_ENERGIA = 3.0
+# Funcionário: trabalha das 8:00 às 17:00 serrando a madeira do estoque e
+# vendendo as tábuas; o dinheiro fica no caixa da serraria até você recolher.
+# O salário é pago no começo de cada dia (do caixa e, se faltar, do seu bolso);
+# sem dinheiro para pagar, ele vai embora.
+const SALARIO_FUNCIONARIO = 40
+const FUNCIONARIO_TABUAS_POR_HORA = 2.0
+const FUNCIONARIO_ENTRADA = 8 * 60
+const FUNCIONARIO_SAIDA = 17 * 60
 # Prêmio por derrotar a Raiz Antiga
 const RAIZ_PREMIO = 150
 
@@ -239,7 +263,16 @@ var recursos: Dictionary = {
 	"minerio": 0,
 	"gosma": 0,
 	"barra_ferro": 0,
+	"tabua": 0,
 }
+
+# Serraria: madeira deixada para o funcionário, dinheiro das tábuas que ele
+# vendeu, se tem funcionário e quantas tábuas ele serrou hoje
+var serraria_estoque: int = 0
+var serraria_caixa: int = 0
+var funcionario: bool = false
+var tabuas_hoje: int = 0
+var _serrar_progresso: float = 0.0
 
 # A Raiz Antiga foi derrotada: as colinas e a mina estão abertas
 var raiz_derrotada: bool = false
@@ -277,6 +310,7 @@ func _process(delta):
 	if morto:
 		return
 
+	var hora_antes = hora
 	hora += MINUTOS_POR_SEGUNDO * delta
 	fome -= FOME_POR_SEGUNDO * delta
 	energia -= ENERGIA_POR_SEGUNDO * delta
@@ -294,6 +328,8 @@ func _process(delta):
 			vida = min(vida + VIDA_REGEN_POR_SEGUNDO * delta, VIDA_MAX)
 	if morto:
 		return
+
+	_funcionario_trabalhar(hora_antes, hora)
 
 	if hora >= HORA_PODE_DORMIR and servico_ativo != "" and SERVICOS[servico_ativo].tipo == "entrega":
 		_falhar_entrega()
@@ -353,6 +389,7 @@ func renascer():
 	hora = HORA_ACORDAR
 	_desmaio_avisado = false
 	morto = false
+	_pagar_funcionario()
 	sortear_servicos()
 	salvar()
 
@@ -460,6 +497,90 @@ func fundir() -> bool:
 	adicionar_recurso("barra_ferro", 1)
 	avisar("+1 Barra de ferro")
 	return true
+
+# --- Serraria ---
+
+# Serra 1 madeira do inventário em 1 tábua, gastando energia
+func serrar() -> bool:
+	if recursos.madeira < 1:
+		avisar("Sem madeira para serrar")
+		return false
+	if not gastar_energia(SERRAR_ENERGIA):
+		avisar("Cansado demais para serrar!")
+		return false
+	recursos.madeira -= 1
+	adicionar_recurso("tabua", 1)
+	return true
+
+# Deixa toda a madeira do inventário no estoque do funcionário
+func depositar_madeira() -> int:
+	var qtd = recursos.madeira
+	recursos.madeira = 0
+	serraria_estoque += qtd
+	return qtd
+
+# Pega de volta a madeira do estoque
+func retirar_madeira() -> int:
+	var qtd = serraria_estoque
+	serraria_estoque = 0
+	adicionar_recurso("madeira", qtd)
+	return qtd
+
+func recolher_caixa() -> int:
+	var qtd = serraria_caixa
+	serraria_caixa = 0
+	dinheiro += qtd
+	return qtd
+
+# Contrata pagando o primeiro dia na hora
+func contratar() -> bool:
+	if funcionario or not gastar_dinheiro(SALARIO_FUNCIONARIO):
+		return false
+	funcionario = true
+	return true
+
+func demitir():
+	funcionario = false
+	_serrar_progresso = 0.0
+
+func funcionario_trabalhando() -> bool:
+	return funcionario and hora >= FUNCIONARIO_ENTRADA and hora < FUNCIONARIO_SAIDA
+
+# O relógio andou de `de` até `ate` (minutos): na parte que cai no horário
+# de trabalho, serra FUNCIONARIO_TABUAS_POR_HORA tábuas por hora enquanto
+# houver madeira no estoque, e vende cada uma para o caixa. Funciona igual
+# andando aos poucos (_process) ou pulando horas de uma vez (cochilo).
+func _funcionario_trabalhar(de: float, ate: float):
+	if not funcionario or serraria_estoque <= 0:
+		return
+	var minutos = min(ate, FUNCIONARIO_SAIDA) - max(de, FUNCIONARIO_ENTRADA)
+	if minutos <= 0.0:
+		return
+	_serrar_progresso += FUNCIONARIO_TABUAS_POR_HORA * minutos / 60.0
+	while _serrar_progresso >= 1.0 and serraria_estoque > 0:
+		_serrar_progresso -= 1.0
+		serraria_estoque -= 1
+		serraria_caixa += PRECOS_VENDA.tabua
+		tabuas_hoje += 1
+		if serraria_estoque == 0:
+			avisar("Serraria: acabou a madeira do estoque")
+
+# Novo dia: resumo de ontem e salário de hoje (caixa primeiro, depois o bolso)
+func _pagar_funcionario():
+	if tabuas_hoje > 0:
+		avisar("Serraria: ontem foram %d tábuas (+$%d no caixa)" % [tabuas_hoje, tabuas_hoje * PRECOS_VENDA.tabua])
+	tabuas_hoje = 0
+	_serrar_progresso = 0.0
+	if not funcionario:
+		return
+	var do_caixa = mini(serraria_caixa, SALARIO_FUNCIONARIO)
+	var falta = SALARIO_FUNCIONARIO - do_caixa
+	if dinheiro < falta:
+		demitir()
+		avisar("Sem dinheiro para o salário: o funcionário foi embora")
+		return
+	serraria_caixa -= do_caixa
+	dinheiro -= falta
 
 # Sobe ou desce da carroça. Retorna false se não tiver carroça.
 func alternar_carroca() -> bool:
@@ -576,6 +697,7 @@ func pode_cochilar() -> bool:
 func cochilar():
 	var fim = min(hora + COCHILO_HORAS * 60, HORA_PODE_DORMIR)
 	var segundos = (fim - hora) / MINUTOS_POR_SEGUNDO
+	_funcionario_trabalhar(hora, fim)
 	hora = fim
 	fome = clamp(fome - FOME_POR_SEGUNDO * segundos, 0.0, 100.0)
 	energia = clamp(energia + COCHILO_ENERGIA, 0.0, 100.0)
@@ -592,6 +714,7 @@ func dormir(foi_desmaio: bool = false):
 	dia += 1
 	hora = HORA_ACORDAR
 	_desmaio_avisado = false
+	_pagar_funcionario()
 	sortear_servicos()
 	salvar()
 
@@ -617,6 +740,11 @@ func reiniciar():
 	lapides.clear()
 	raiz_derrotada = false
 	montado = false
+	serraria_estoque = 0
+	serraria_caixa = 0
+	funcionario = false
+	tabuas_hoje = 0
+	_serrar_progresso = 0.0
 	sortear_servicos()
 
 # Hora no formato "06:00", de 10 em 10 minutos como num relógio de jogo
@@ -647,6 +775,9 @@ func salvar():
 		"slimes_restantes": slimes_restantes,
 		"lapides": lapides,
 		"raiz_derrotada": raiz_derrotada,
+		"serraria_estoque": serraria_estoque,
+		"serraria_caixa": serraria_caixa,
+		"funcionario": funcionario,
 	}
 	var arquivo = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	arquivo.store_string(JSON.stringify(dados, "\t"))
@@ -706,6 +837,9 @@ func carregar():
 				ferr.append(id)
 		lapides.append({"x": float(l.get("x", 0)), "y": float(l.get("y", 0)), "recursos": guardado, "ferramentas": ferr})
 	raiz_derrotada = bool(dados.get("raiz_derrotada", false))
+	serraria_estoque = int(dados.get("serraria_estoque", 0))
+	serraria_caixa = int(dados.get("serraria_caixa", 0))
+	funcionario = bool(dados.get("funcionario", false))
 	hora = HORA_ACORDAR
 	carregou_save = true
 

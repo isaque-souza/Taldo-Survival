@@ -82,7 +82,7 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 - [x] Dormir só faz sentido à noite (ou com energia baixa)
 - [x] Salvar e carregar o jogo (salva ao dormir; morrer apaga o save)
 
-### v0.3 · Conhecimento e ferramentas  ← você está aqui
+### v0.3 · Conhecimento e ferramentas
 - [x] Inventário com slots e recursos empilháveis (tecla E; interagir passou para F; sem limite por enquanto)
 - [x] Loja de conhecimento: comprar receitas com dinheiro (Escola de Ofícios)
 - [x] Modo construção (tecla B): o jogador coloca a mesa de trabalho no mapa, encaixada no grid
@@ -112,9 +112,11 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 - [x] Raiz Antiga bloqueia a passagem para as colinas
 - [x] Vencer abre as colinas e a mina: minério e fornalha
 
-### v0.7 · Primeira empresa
-- [ ] Licença de serraria como conhecimento
-- [ ] Contratar um funcionário; a empresa gera dinheiro enquanto você faz outras coisas
+### v0.7 · Primeira empresa  ← você está aqui
+- [x] Licença de serraria como conhecimento ($200 na Escola; construir com 25 madeiras e 10 pedras, só uma)
+- [x] Serrar na mão: 1 madeira vira 1 tábua ($12, 3× a madeira) por 3 de energia
+- [x] Contratar um funcionário ($40/dia): das 8:00 às 17:00 serra 2 tábuas por hora do estoque e vende para o caixa; trabalha também enquanto você cochila; sem salário, vai embora
+- [ ] Jogar 15 minutos com a serraria e ver se compensa (robô: caixa de ~$100–170/dia depois do salário, mas falta madeira no estoque)
 
 ### v0.8 · Moradia
 - [ ] Aluguel; atrasar tem consequência
