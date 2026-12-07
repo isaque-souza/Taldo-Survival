@@ -1,0 +1,28 @@
+# Taldo Survival
+
+Jogo 2D de sobrevivência visto de cima, em Godot 4.7 com GDScript. Plano, versões e o que falta: `ROADMAP.md` (a versão atual tem `← você está aqui`). Responda em português.
+
+## Rodar e testar
+
+Godot no Mac: `/Users/isaque/Downloads/Godot.app/Contents/MacOS/Godot`
+
+- Checar erros de script (rápido): `Godot --headless --path . --import 2>&1 | grep -iE "error|parse"`
+- Robô de playtest (joga sozinho e imprime relatório por dia): `DIAS=15 Godot --headless --fixed-fps 60 --path . -s tools/playtest_bot.gd`. Ele guarda e devolve o save do jogador. Mecânica nova de economia: ensine o robô a usá-la e confira o relatório antes de dar por pronta.
+- Telas e desenhos não dá para ver headless: peça ao usuário para conferir no editor.
+
+## Arquitetura
+
+- `globals/status.gd` (autoload `Status`) é o centro: necessidades, relógio, dinheiro, recursos, catálogos (`CONHECIMENTOS`, `CONSTRUCOES`, `FERRAMENTAS`, `SERVICOS`, `PRECOS_VENDA`, `NOMES_RECURSOS`) e save. Regra de jogo nova entra aqui; cenas só chamam.
+- Save em `user://save.json` (`salvar`/`carregar`), feito ao dormir. Campo novo: ler com `dados.get(chave, padrão)` para saves antigos continuarem funcionando, e zerar em `reiniciar()`.
+- Novo dia passa por `dormir()` e `renascer()`; o cochilo (`cochilar()`) pula horas de uma vez, então lógica que depende do relógio precisa funcionar com saltos.
+- Objetos interagíveis: grupo `interactables` com `can_interact()` e `interact()`; o player interage com F.
+- Menus: `CanvasLayer` com `process_mode = 3`, pausam a árvore ao abrir, Esc fecha. Copie o padrão de `scenes/ui/craft_menu.*`.
+- Construções do modo B: entrada em `Status.CONSTRUCOES` (id igual ao do conhecimento) + cena em `scenes/world/`.
+- Arte desenhada em código (`_draw()`), sem sprites, exceto o tileset do Kenney em `art/tiles/`. Ícones do inventário em `scenes/ui/item_slot.gd`.
+
+## Convenções
+
+- Nomes de variáveis, funções e comentários em português, ids sem acento (`tabua`, `minerio`); o nome com acento fica em `NOMES_RECURSOS`.
+- Comentários explicam o porquê e o número escolhido (balanceamento).
+- Uma versão do roadmap por vez; ideia nova vai para "Ideias para depois". Ao terminar algo, marcar no `ROADMAP.md`.
+- Commit por coisa que funciona, mensagem em português no formato `vX.Y: o que mudou`. Inclua os `.uid` que o Godot gerar.
