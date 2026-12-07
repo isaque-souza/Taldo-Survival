@@ -21,10 +21,13 @@ extends SceneTree
 # faz as entregas (sobe na carroça, vai até a caixa, desce ao voltar).
 # Combate: enquanto espera/anda, ataca slime que chegar perto. Com a espada,
 # aceita limpar praga e caça slimes. Se morrer, vai buscar a lápide.
+# Chefe: com a espada e vida cheia, enfrenta a Raiz Antiga (desvia das raízes
+# e da varrida trocando de lugar). Antes dela, não minera nas colinas.
+# Depois, com a fornalha, funde minério em barras antes de vender.
 
 const VELOCIDADE = 200.0
 const RESERVA_COMIDA = 20  # dinheiro que ele não gasta em conhecimento
-const OBJETIVOS = ["mesa_trabalho", "build_mesa", "machado_pedra", "craft_machado", "picareta", "craft_picareta", "espada_pedra", "craft_espada", "foice", "craft_foice", "carroca", "craft_carroca", "juntar_dinheiro"]
+const OBJETIVOS = ["mesa_trabalho", "build_mesa", "machado_pedra", "craft_machado", "picareta", "craft_picareta", "espada_pedra", "craft_espada", "raiz", "foice", "craft_foice", "carroca", "craft_carroca", "fornalha", "build_fornalha", "juntar_dinheiro"]
 
 var s  # Status (autoload)
 var main
@@ -35,6 +38,9 @@ var school_menu
 var build
 var actors
 var mesa = null
+var fornalha = null
+var raiz = null
+var tentativas_raiz: int = 0
 var quadro_menu
 var lote
 
@@ -81,6 +87,7 @@ func _initialize():
 	build = main.get_node("World/BuildMode")
 	quadro_menu = actors.get_node("JobBoard/JobBoardMenu")
 	lote = main.get_node("World/Lote")
+	raiz = actors.get_node("RaizAntiga")
 	s.morreu.connect(func():
 		mortes += 1
 		evento("MORREU (%s)" % ("fome" if s.fome <= 0 else "slime")))
@@ -182,11 +189,12 @@ func reserva() -> Dictionary:
 		"craft_foice": return s.FERRAMENTAS.foice.custo
 		"craft_carroca": return s.FERRAMENTAS.carroca.custo
 		"craft_espada": return s.FERRAMENTAS.espada_pedra.custo
+		"build_fornalha": return s.CONSTRUCOES.fornalha.custo
 	return {}
 
 func tentar_objetivo():
 	match alvo():
-		"mesa_trabalho", "machado_pedra", "picareta", "espada_pedra", "foice", "carroca":
+		"mesa_trabalho", "machado_pedra", "picareta", "espada_pedra", "foice", "carroca", "fornalha":
 			if s.dinheiro >= s.CONHECIMENTOS[alvo()].preco + RESERVA_COMIDA:
 				await andar(perto_de(school_menu.get_parent()))
 				school_menu.comprar(alvo())
@@ -194,22 +202,16 @@ func tentar_objetivo():
 					avancar("aprendeu " + alvo())
 		"build_mesa":
 			if s.tem_recursos(s.CONSTRUCOES.mesa_trabalho.custo):
-				var pos = Vector2(264, 528)
-				await andar(pos + Vector2(0, -60))
-				build._entrar()
-				build.set_process(false)  # a fantasma não segue o mouse
-				build._fantasma.global_position = pos
-				await physics_frame
-				build._motivo = build._checar_lugar()
-				var antes = actors.get_child_count()
-				build._colocar()
-				build._sair()
-				build.set_process(true)
-				if actors.get_child_count() > antes:
-					mesa = actors.get_child(actors.get_child_count() - 1)
+				mesa = await construir("mesa_trabalho", Vector2(264, 528))
+				if mesa:
 					avancar("construiu mesa")
-				else:
-					evento("Falhou ao construir: " + build._motivo)
+		"build_fornalha":
+			if s.tem_recursos(s.CONSTRUCOES.fornalha.custo):
+				fornalha = await construir("fornalha", Vector2(168, 480))
+				if fornalha:
+					avancar("construiu fornalha")
+		"raiz":
+			await lutar_raiz()
 		"craft_machado", "craft_picareta", "craft_foice", "craft_carroca", "craft_espada":
 			var id = {"craft_machado": "machado_pedra", "craft_picareta": "picareta",
 				"craft_foice": "foice", "craft_carroca": "carroca", "craft_espada": "espada_pedra"}[alvo()]
@@ -218,6 +220,67 @@ func tentar_objetivo():
 				mesa.get_node("CraftMenu").fabricar(id)
 				if s.tem_ferramenta(id):
 					avancar("fabricou " + id)
+
+func construir(id: String, pos: Vector2):
+	await andar(pos + Vector2(0, -60))
+	build._entrar()
+	build._escolha = build._opcoes.find(id)
+	build._trocar(0)
+	build.set_process(false)  # a fantasma não segue o mouse
+	build._fantasma.global_position = pos
+	await physics_frame
+	build._motivo = build._checar_lugar()
+	var antes = actors.get_child_count()
+	build._colocar()
+	build._sair()
+	build.set_process(true)
+	if actors.get_child_count() > antes:
+		return actors.get_child(actors.get_child_count() - 1)
+	evento("Falhou ao construir %s: %s" % [id, build._motivo])
+	return null
+
+# ---------- chefe ----------
+
+# Luta com a Raiz Antiga. Fica a leste dela, alternando entre dois lugares ao
+# alcance da espada; quando uma raiz marca o chão perto, troca de lugar; na
+# varrida, se afasta e volta. Com pouca vida, foge (ela se recupera).
+func lutar_raiz():
+	if s.raiz_derrotada:
+		avancar("derrotou a Raiz Antiga")
+		return
+	if s.vida < 90 or s.energia < 20 or s.hora > s.HORA_PODE_DORMIR - 180:
+		return
+	tentativas_raiz += 1
+	evento("Enfrentando a Raiz Antiga (tentativa %d)" % tentativas_raiz)
+	var centro = raiz.global_position
+	var lugares = [centro + Vector2(55, -30), centro + Vector2(55, 35)]
+	var longe = centro + Vector2(130, 0)
+	var i = 0
+	await andar(lugares[0])
+	var limite = create_timer(60.0)
+	while is_instance_valid(raiz) and not raiz.is_queued_for_deletion() and not s.morto and limite.time_left > 0.0:
+		if s.vida < 30:
+			evento("Fugiu da Raiz Antiga (vida %d)" % s.vida)
+			await andar(centro + Vector2(700, 0))
+			return
+		if raiz._varrida_aviso > 0.0:
+			player.global_position = longe
+		else:
+			var ameaca = false
+			for r in raiz._raizes:
+				if r.t > 0.0 and r.pos.distance_to(player.global_position) < raiz.RAIZ_RAIO + 14:
+					ameaca = true
+			if ameaca or player.global_position == longe:
+				if ameaca:
+					i = 1 - i
+				player.global_position = lugares[i]
+			player.olhando = player.global_position.direction_to(centro)
+			player.atacar()
+		await physics_frame
+	while paused:
+		await process_frame
+	if s.raiz_derrotada:
+		avancar("derrotou a Raiz Antiga")
 
 # ---------- coleta ----------
 
@@ -241,6 +304,8 @@ func escolher_no():
 	for n in actors.get_children():
 		if n.get("resource_type") == null or not pode_coletar(n):
 			continue
+		if n.global_position.x < -400 and not s.raiz_derrotada:
+			continue  # colinas fechadas
 		var valor = s.PRECOS_VENDA[n.resource_type] * n.amount * (n.BONUS_QUANTIDADE if com_bonus(n) else 1)
 		var nota = valor / custo_energia(n)
 		if n.resource_type in precisa:
@@ -358,8 +423,22 @@ func cacar_slimes():
 
 # ---------- loja ----------
 
+# Fornalha: funde o minério que sobra da reserva em barras (valem mais)
+func fundir():
+	if fornalha == null:
+		return
+	var custo = s.FUNDIR_CUSTO
+	if s.recursos.minerio - reserva().get("minerio", 0) < custo.minerio or s.recursos.madeira < custo.madeira:
+		return
+	await andar(perto_de(fornalha))
+	while s.recursos.minerio - reserva().get("minerio", 0) >= custo.minerio and s.recursos.madeira >= custo.madeira:
+		if not s.fundir():
+			return
+		coletas["barra_ferro"] = coletas.get("barra_ferro", 0) + 1
+
 func vender_sobras():
 	await entregar_encomendas()
+	await fundir()
 	await andar(perto_de(shop_menu.get_parent()))
 	for t in s.recursos:
 		var sobra = s.recursos[t] - reserva().get(t, 0)
@@ -454,4 +533,5 @@ func relatorio():
 		print(m, ": ", marcos[m])
 	print("serviços: ", servicos_feitos)
 	print("coletas: ", coletas, "  dia final: ", s.dia)
+	print("Raiz Antiga: %s em %d tentativa(s)" % ["derrotada" if s.raiz_derrotada else "viva", tentativas_raiz])
 	print("combate: mortes %d, vezes que apanhou %d, slimes derrotados %d" % [mortes, golpes_levados, slimes_mortos])

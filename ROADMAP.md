@@ -109,8 +109,8 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 - [x] Morte menos punitiva: volta na cama e o que carregava fica numa lápide que dá para recuperar
 
 ### v0.6 · Primeiro chefe
-- [ ] Raiz Antiga bloqueia a passagem para as colinas
-- [ ] Vencer abre as colinas e a mina: minério e fornalha
+- [x] Raiz Antiga bloqueia a passagem para as colinas
+- [x] Vencer abre as colinas e a mina: minério e fornalha
 
 ### v0.7 · Primeira empresa
 - [ ] Licença de serraria como conhecimento

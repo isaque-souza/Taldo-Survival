@@ -57,6 +57,7 @@ const PRECOS_VENDA = {
 	"pedra": 6,
 	"minerio": 30,  # vale a viagem e a energia extra do veio
 	"gosma": 8,  # cai do slime
+	"barra_ferro": 80,  # fornalha: 2 minérios ($60) + 1 madeira
 }
 
 # Nome para mostrar na tela (o id fica sem acento)
@@ -65,6 +66,7 @@ const NOMES_RECURSOS = {
 	"pedra": "Pedra",
 	"minerio": "Minério",
 	"gosma": "Gosma",
+	"barra_ferro": "Barra de ferro",
 }
 
 # O que a Escola de Ofícios ensina: id -> nome, preço e o que destrava.
@@ -100,6 +102,11 @@ const CONHECIMENTOS = {
 		"preco": 70,
 		"descricao": "Fabricar na mesa com 4 madeiras e 5 pedras. Destrava limpar praga",
 	},
+	"fornalha": {
+		"nome": "Fornalha",
+		"preco": 150,
+		"descricao": "Construir com 15 pedras e 3 minérios (tecla B). Funde barras de ferro",
+	},
 }
 
 # O que dá para colocar no mapa no modo construção (tecla B).
@@ -110,7 +117,18 @@ const CONSTRUCOES = {
 		"cena": "res://scenes/world/workbench.tscn",
 		"custo": {"madeira": 6},
 	},
+	"fornalha": {
+		"nome": "Fornalha",
+		"cena": "res://scenes/world/furnace.tscn",
+		"custo": {"pedra": 15, "minerio": 3},
+	},
 }
+
+# Fornalha: cada uso funde isto numa barra de ferro
+const FUNDIR_CUSTO = {"minerio": 2, "madeira": 1}
+const FUNDIR_ENERGIA = 5.0
+# Prêmio por derrotar a Raiz Antiga
+const RAIZ_PREMIO = 150
 
 # O que a mesa de trabalho fabrica. O id é o mesmo do conhecimento que
 # ensina a receita. O efeito de cada ferramenta fica em quem usa (ResourceNode).
@@ -156,6 +174,7 @@ const ENERGIA_CARROCA_POR_PIXEL = 0.003
 # "destino" até as 18:00 e recebe lá. Passou do prazo, o serviço falha.
 # tipo "praga": aceita no quadro, derrota PRAGA_SLIMES slimes e recebe ao terminar.
 # "exige" com id de ferramenta pede a ferramenta pronta; senão, o conhecimento.
+# "colinas": true só aparece depois de derrotar a Raiz Antiga.
 # O pagamento de encomenda fica acima do que a loja paga pelos mesmos recursos.
 const SERVICOS_POR_DIA = 3
 const SERVICOS = {
@@ -170,6 +189,7 @@ const SERVICOS = {
 	"encomenda_minerio": {
 		"nome": "Encomenda: 3 minérios", "tipo": "encomenda", "exige": "picareta",
 		"pede": {"minerio": 3}, "pagamento": 120,  # loja: $90
+		"colinas": true,  # o minério só existe depois da Raiz Antiga
 	},
 	"capinar_lote": {
 		"nome": "Capinar o lote", "tipo": "capinar", "exige": "foice",
@@ -218,7 +238,11 @@ var recursos: Dictionary = {
 	"pedra": 0,
 	"minerio": 0,
 	"gosma": 0,
+	"barra_ferro": 0,
 }
+
+# A Raiz Antiga foi derrotada: as colinas e a mina estão abertas
+var raiz_derrotada: bool = false
 
 # Ids dos conhecimentos já comprados na Escola de Ofícios
 var conhecimentos: Array = []
@@ -408,10 +432,34 @@ func fabricar(id: String) -> bool:
 # --- Serviços ---
 
 func pode_fazer_servico(id: String) -> bool:
+	if SERVICOS[id].get("colinas", false) and not raiz_derrotada:
+		return false
 	var exige = SERVICOS[id].exige
 	if exige == "":
 		return true
 	return tem_ferramenta(exige) if FERRAMENTAS.has(exige) else sabe(exige)
+
+# --- Colinas ---
+
+func derrotar_raiz():
+	if raiz_derrotada:
+		return
+	raiz_derrotada = true
+	dinheiro += RAIZ_PREMIO
+	avisar("A Raiz Antiga caiu! +$%d. As colinas estão abertas" % RAIZ_PREMIO)
+
+# Fornalha: 2 minérios + 1 madeira viram 1 barra de ferro
+func fundir() -> bool:
+	if not tem_recursos(FUNDIR_CUSTO):
+		avisar("Fundir precisa de " + custo_texto(FUNDIR_CUSTO))
+		return false
+	if not gastar_energia(FUNDIR_ENERGIA):
+		avisar("Cansado demais para fundir!")
+		return false
+	gastar_recursos(FUNDIR_CUSTO)
+	adicionar_recurso("barra_ferro", 1)
+	avisar("+1 Barra de ferro")
+	return true
 
 # Sobe ou desce da carroça. Retorna false se não tiver carroça.
 func alternar_carroca() -> bool:
@@ -567,6 +615,7 @@ func reiniciar():
 	mato_restante = 0
 	slimes_restantes = 0
 	lapides.clear()
+	raiz_derrotada = false
 	montado = false
 	sortear_servicos()
 
@@ -597,6 +646,7 @@ func salvar():
 		"mato_restante": mato_restante,
 		"slimes_restantes": slimes_restantes,
 		"lapides": lapides,
+		"raiz_derrotada": raiz_derrotada,
 	}
 	var arquivo = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	arquivo.store_string(JSON.stringify(dados, "\t"))
@@ -655,6 +705,7 @@ func carregar():
 			if FERRAMENTAS.has(id):
 				ferr.append(id)
 		lapides.append({"x": float(l.get("x", 0)), "y": float(l.get("y", 0)), "recursos": guardado, "ferramentas": ferr})
+	raiz_derrotada = bool(dados.get("raiz_derrotada", false))
 	hora = HORA_ACORDAR
 	carregou_save = true
 

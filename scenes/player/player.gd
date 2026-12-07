@@ -95,7 +95,9 @@ func atacar():
 	for inimigo in get_tree().get_nodes_in_group("inimigos"):
 		var para = inimigo.global_position - global_position
 		var dist = para.length()
-		if dist > ATAQUE_ALCANCE:
+		# Inimigo grande (chefe) diz o tamanho do corpo em raio_golpe
+		var folga = inimigo.raio_golpe if "raio_golpe" in inimigo else 0.0
+		if dist > ATAQUE_ALCANCE + folga:
 			continue
 		if dist < 20.0 or para.normalized().dot(olhando) > 0.3:
 			inimigo.levar_golpe(dano, para.normalized())

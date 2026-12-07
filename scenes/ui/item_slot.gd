@@ -30,6 +30,7 @@ func _draw():
 		"picareta": _picareta(c)
 		"espada_pedra": _espada(c)
 		"gosma": _gosma(c)
+		"barra_ferro": _barra(c)
 
 	if quantidade > 0:
 		var fonte = ThemeDB.fallback_font
@@ -40,6 +41,15 @@ func _draw():
 		draw_string(fonte, pos, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 
 # --- Ícones (desenhados em código, como o resto do jogo) ---
+
+func _barra(c: Vector2):
+	draw_colored_polygon(PackedVector2Array([
+		c + Vector2(-20, 8), c + Vector2(-12, -6), c + Vector2(20, -6), c + Vector2(14, 8),
+	]), Color("#6F7478"))
+	draw_colored_polygon(PackedVector2Array([
+		c + Vector2(-12, -6), c + Vector2(-6, -12), c + Vector2(24, -12), c + Vector2(20, -6),
+	]), Color("#B4BABD"))
+	draw_line(c + Vector2(-8, 1), c + Vector2(12, 1), Color("#8E9498"), 2.0)
 
 func _tora(c: Vector2):
 	draw_rect(Rect2(c + Vector2(-20, -9), Vector2(34, 18)), Color("#795333"))
