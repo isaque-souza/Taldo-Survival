@@ -21,6 +21,8 @@
 [ext_resource type="PackedScene" path="res://scenes/world/penhasco.tscn" id="20_penhasco"]
 [ext_resource type="PackedScene" path="res://scenes/world/raiz_antiga.tscn" id="21_raiz"]
 [ext_resource type="PackedScene" path="res://scenes/world/realty.tscn" id="22_realty"]
+[ext_resource type="Script" path="res://scenes/main.gd" id="23_main"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="24_pause"]
 
 [sub_resource type="Gradient" id="Gradient_dia_noite"]
 offsets = PackedFloat32Array(0, 0.2083, 0.2708, 0.3333, 0.7083, 0.7708, 0.8333, 1)
@@ -55,6 +57,7 @@ corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
 [node name="Main" type="Node2D" unique_id=133732428]
+script = ExtResource("23_main")
 
 [node name="World" type="Node2D" parent="." unique_id=666392531]
 
@@ -290,3 +293,5 @@ theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 
 [node name="Inventory" parent="." instance=ExtResource("14_inv")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("24_pause")]

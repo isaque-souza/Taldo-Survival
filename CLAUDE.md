@@ -12,6 +12,7 @@ Godot no Mac: `/Users/isaque/Downloads/Godot.app/Contents/MacOS/Godot`
 
 ## Arquitetura
 
+- Cena principal: `scenes/ui/title_screen.tscn` (continuar/novo jogo) → `scenes/main.tscn` (o mundo; `main.gd` liga o relógio do `Status`, que fica parado fora dele). Esc no mundo abre `PauseMenu`. Preferências do jogador no autoload `Config` (`globals/config.gd`).
 - `globals/status.gd` (autoload `Status`) é o centro: necessidades, relógio, dinheiro, recursos, catálogos (`CONHECIMENTOS`, `CONSTRUCOES`, `FERRAMENTAS`, `SERVICOS`, `PRECOS_VENDA`, `NOMES_RECURSOS`) e save. Regra de jogo nova entra aqui; cenas só chamam.
 - Save em `user://save.json` (`salvar`/`carregar`), feito ao dormir. Campo novo: ler com `dados.get(chave, padrão)` para saves antigos continuarem funcionando, e zerar em `reiniciar()`.
 - Novo dia passa por `dormir()` e `renascer()`; o cochilo (`cochilar()`) pula horas de uma vez, então lógica que depende do relógio precisa funcionar com saltos.

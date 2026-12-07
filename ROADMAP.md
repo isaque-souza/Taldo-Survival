@@ -118,14 +118,14 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 - [x] Contratar um funcionário ($40/dia): das 8:00 às 17:00 serra 2 tábuas por hora do estoque e vende para o caixa; trabalha também enquanto você cochila; sem salário, vai embora
 - [ ] Jogar 15 minutos com a serraria e ver se compensa (robô: caixa de ~$100–170/dia depois do salário, mas falta madeira no estoque)
 
-### v0.8 · Moradia  ← você está aqui
+### v0.8 · Moradia
 - [x] Aluguel: $100 a cada 7 dias, cobrado de manhã; sem dinheiro vira dívida, +$15 por manhã de atraso e despejo na 3ª (a cama só volta depois de pagar na imobiliária)
 - [x] Imobiliária na cidade: ver o aluguel, pagar a dívida e comprar a casa
 - [x] Casa própria: $3000 na imobiliária + construir com B (30 madeiras, 20 pedras, 2 barras de ferro); a cama vai para ela, o aluguel acaba e a noite custa 10 de fome em vez de 20
 - [ ] Jogar 15 minutos e ver se o aluguel aperta no começo (robô: atrasou uma vez no dia 8; casa comprada no dia 20 e pronta no 24)
 
-### v1.0 · Lançamento
-- [ ] Menu inicial, tela de pausa e configurações
+### v1.0 · Lançamento  ← você está aqui
+- [x] Menu inicial, tela de pausa e configurações (tela inicial com continuar/novo jogo; Esc pausa; tela cheia, VSync, volume e lista de controles em `user://config.cfg`)
 - [ ] Arte própria ou pacote de sprites consistente
 - [ ] Balanceamento: jogar várias partidas do zero até a primeira empresa
 - [ ] Exportar para Mac e Windows e mandar para os amigos

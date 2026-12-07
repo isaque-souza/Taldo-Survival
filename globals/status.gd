@@ -331,6 +331,34 @@ var lapides: Array = []
 var montado: bool = false
 
 func _ready():
+	# O relógio só anda com o mundo aberto (main.gd liga e desliga);
+	# na tela inicial nada acontece
+	set_process(false)
+	carregar()
+	if servicos_do_dia.is_empty() and servico_ativo == "":
+		sortear_servicos()
+
+func tem_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
+
+# "dia 12, $340", lido do arquivo (o Status pode estar no meio de outra partida)
+func resumo_save() -> String:
+	if not tem_save():
+		return ""
+	var dados = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	if typeof(dados) != TYPE_DICTIONARY:
+		return ""
+	return "dia %d, $%d" % [int(dados.get("dia", 1)), int(dados.get("dinheiro", 0))]
+
+# Tela inicial: "Novo jogo" apaga o save e começa do zero
+func novo_jogo():
+	apagar_save()
+	reiniciar()
+
+# Tela inicial: "Continuar" volta para a última noite salva
+# (o que aconteceu depois dela, sem dormir, não conta)
+func continuar_jogo():
+	reiniciar()
 	carregar()
 	if servicos_do_dia.is_empty() and servico_ativo == "":
 		sortear_servicos()
