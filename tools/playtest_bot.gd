@@ -37,6 +37,9 @@ const RESERVA_COMIDA = 20  # dinheiro que ele não gasta em conhecimento
 const OBJETIVOS = ["mesa_trabalho", "build_mesa", "machado_pedra", "craft_machado", "picareta", "craft_picareta", "espada_pedra", "craft_espada", "raiz", "foice", "craft_foice", "carroca", "craft_carroca", "fornalha", "build_fornalha", "serraria", "build_serraria", "contratar", "comprar_casa", "build_casa", "juntar_dinheiro"]
 
 var s  # Status (autoload)
+var sv  # Servicos (autoload)
+var mo  # Moradia (autoload)
+var em  # Empresas (autoload)
 var main
 var player
 var bed
@@ -85,6 +88,9 @@ func _initialize():
 	seed(int(semente) if semente != "" else int(Time.get_unix_time_from_system() * 1000) % 1000000)
 
 	s = root.get_node("Status")
+	sv = root.get_node("Servicos")
+	mo = root.get_node("Moradia")
+	em = root.get_node("Empresas")
 	await process_frame  # deixa o Status terminar o _ready (que carrega o save)
 	_guardar_save()
 	s.reiniciar()
@@ -181,16 +187,16 @@ func perto_de(n: Node2D) -> Vector2:
 
 # Quita a dívida do aluguel se der, sem passar fome
 func pagar_aluguel():
-	if s.divida == 0 or s.dinheiro < s.divida + RESERVA_COMIDA:
+	if mo.divida == 0 or s.dinheiro < mo.divida + RESERVA_COMIDA:
 		return
 	await andar(perto_de(imobiliaria_menu.get_parent()))
 	imobiliaria_menu.pagar()
-	if s.divida == 0:
+	if mo.divida == 0:
 		evento("Pagou a dívida do aluguel")
 
 func usar_cama():
 	await pagar_aluguel()
-	if s.despejado:
+	if mo.despejado:
 		return
 	await andar(perto_de(bed))
 	bed.interact()
@@ -247,17 +253,17 @@ func tentar_objetivo():
 				if serraria:
 					avancar("construiu serraria")
 		"contratar":
-			if s.dinheiro >= s.SALARIO_FUNCIONARIO * 2 + RESERVA_COMIDA:
+			if s.dinheiro >= em.SALARIO_FUNCIONARIO * 2 + RESERVA_COMIDA:
 				await andar(perto_de(serraria))
 				serraria.get_node("SawmillMenu").contratar()
-				if s.funcionario:
-					salarios += s.SALARIO_FUNCIONARIO
+				if em.funcionario:
+					salarios += em.SALARIO_FUNCIONARIO
 					avancar("contratou funcionário")
 		"comprar_casa":
-			if s.dinheiro >= s.CASA_PRECO + s.aluguel_valor + RESERVA_COMIDA and s.divida == 0:
+			if s.dinheiro >= mo.CASA_PRECO + mo.aluguel_valor + RESERVA_COMIDA and mo.divida == 0:
 				await andar(perto_de(imobiliaria_menu.get_parent()))
 				imobiliaria_menu.comprar()
-				if s.casa_comprada:
+				if mo.casa_comprada:
 					avancar("comprou a casa")
 		"build_casa":
 			if s.tem_recursos(s.CONSTRUCOES.casa.custo):
@@ -385,8 +391,8 @@ func registrar_servico(id: String, antes: int):
 
 # Entrega as encomendas do dia que dá para pagar sem mexer na reserva
 func entregar_encomendas():
-	for id in s.servicos_do_dia.duplicate():
-		var info = s.SERVICOS[id]
+	for id in sv.servicos_do_dia.duplicate():
+		var info = sv.SERVICOS[id]
 		if info.tipo != "encomenda":
 			continue
 		var pode = true
@@ -403,14 +409,14 @@ func entregar_encomendas():
 func capinar():
 	if not s.tem_ferramenta("foice"):
 		return
-	if s.servico_ativo == "" and "capinar_lote" in s.servicos_do_dia:
+	if sv.servico_ativo == "" and "capinar_lote" in sv.servicos_do_dia:
 		await andar(perto_de(quadro_menu.get_parent()))
 		quadro_menu.aceitar("capinar_lote")
 		evento("Aceitou capinar lote")
-	if s.servico_ativo != "capinar_lote":
+	if sv.servico_ativo != "capinar_lote":
 		return
 	for tufo in lote.get_children():
-		if not tufo.visible or s.energia < s.MATO_ENERGIA + 2:
+		if not tufo.visible or s.energia < sv.MATO_ENERGIA + 2:
 			continue
 		await andar(tufo.global_position + Vector2(0, 20))
 		var antes = s.dinheiro
@@ -419,19 +425,19 @@ func capinar():
 
 # Com a carroça: pega uma entrega do quadro, vai até a caixa e volta a pé
 func entregar_pacotes():
-	if not s.tem_ferramenta("carroca") or s.servico_ativo != "" or s.energia < 25:
+	if not s.tem_ferramenta("carroca") or sv.servico_ativo != "" or s.energia < 25:
 		return
-	for id in s.servicos_do_dia.duplicate():
-		if s.SERVICOS[id].tipo != "entrega" or s.hora > s.HORA_PODE_DORMIR - 120:
+	for id in sv.servicos_do_dia.duplicate():
+		if sv.SERVICOS[id].tipo != "entrega" or s.hora > s.HORA_PODE_DORMIR - 120:
 			continue
 		await andar(perto_de(quadro_menu.get_parent()))
 		quadro_menu.aceitar(id)
-		if s.servico_ativo != id:
+		if sv.servico_ativo != id:
 			continue
 		s.montado = true
 		var inicio = s.hora
 		for caixa in get_nodes_in_group("caixas_correio"):
-			if caixa.destino == s.SERVICOS[id].destino:
+			if caixa.destino == sv.SERVICOS[id].destino:
 				await andar(perto_de(caixa))
 				var antes = s.dinheiro
 				caixa.interact()
@@ -454,14 +460,14 @@ func recuperar_lapides():
 func cacar_slimes():
 	if not s.tem_ferramenta("espada_pedra") or s.vida < 50:
 		return
-	if s.servico_ativo == "" and "limpar_praga" in s.servicos_do_dia:
+	if sv.servico_ativo == "" and "limpar_praga" in sv.servicos_do_dia:
 		await andar(perto_de(quadro_menu.get_parent()))
 		quadro_menu.aceitar("limpar_praga")
 		evento("Aceitou limpar praga")
-	if s.servico_ativo != "limpar_praga":
+	if sv.servico_ativo != "limpar_praga":
 		return
 	var tentativas = 0
-	while s.servico_ativo == "limpar_praga" and s.vida >= 35 and tentativas < 20 and not s.morto:
+	while sv.servico_ativo == "limpar_praga" and s.vida >= 35 and tentativas < 20 and not s.morto:
 		tentativas += 1
 		var sl = slime_mais_perto(INF)
 		if sl == null:
@@ -469,9 +475,9 @@ func cacar_slimes():
 			continue
 		await andar(sl.global_position + Vector2(-30, 0))
 		await esperar(1.5)  # luta (defender() ataca o que estiver perto)
-	if s.servico_ativo == "" and not "limpar_praga" in s.servicos_do_dia:
+	if sv.servico_ativo == "" and not "limpar_praga" in sv.servicos_do_dia:
 		servicos_feitos["limpar_praga"] = servicos_feitos.get("limpar_praga", 0) + 1
-		servicos_dia += s.SERVICOS.limpar_praga.pagamento
+		servicos_dia += sv.SERVICOS.limpar_praga.pagamento
 		evento("Serviço: limpar_praga")
 
 # ---------- loja ----------
@@ -491,12 +497,12 @@ func fundir():
 
 # Com funcionário: madeira vai para o estoque; recolhe o caixa
 func cuidar_serraria():
-	if serraria == null or not s.funcionario:
+	if serraria == null or not em.funcionario:
 		return
 	await andar(perto_de(serraria))
 	if reserva().get("madeira", 0) == 0:
-		s.depositar_madeira()
-	var caixa = s.recolher_caixa()
+		em.depositar_madeira()
+	var caixa = em.recolher_caixa()
 	serraria_dia += caixa
 	ganho_dia += caixa
 
@@ -582,17 +588,17 @@ func jogar_dia():
 		"dia": dia, "dinheiro": s.dinheiro, "fome_min": fome_min_dia, "ganho": ganho_dia,
 		"comida": gasto_comida_dia, "cochilos": cochilos_dia, "espera": esperas - esperas_antes,
 		"objetivo": alvo(), "servicos": servicos_dia, "serraria": serraria_dia,
-		"estoque": s.serraria_estoque,
+		"estoque": em.serraria_estoque,
 	})
 	if not s.morto and s.dia == dia:
-		var tinha = s.funcionario
+		var tinha = em.funcionario
 		await usar_cama()
-		if s.despejado and s.dia == dia:
+		if mo.despejado and s.dia == dia:
 			evento("Despejado: sem cama, espera desmaiar")
 			while s.dia == dia:
 				await esperar(5.0)
-		if tinha and s.funcionario:
-			salarios += s.SALARIO_FUNCIONARIO
+		if tinha and em.funcionario:
+			salarios += em.SALARIO_FUNCIONARIO
 		elif tinha:
 			evento("Funcionário foi embora (sem salário)")
 
@@ -612,6 +618,6 @@ func relatorio():
 	print("serviços: ", servicos_feitos)
 	print("coletas: ", coletas, "  dia final: ", s.dia)
 	print("Raiz Antiga: %s em %d tentativa(s)" % ["derrotada" if s.raiz_derrotada else "viva", tentativas_raiz])
-	print("moradia: %s, dívida $%d" % [s.moradia_texto(), s.divida])
-	print("serraria: salários pagos $%d, funcionário %s" % [salarios, "contratado" if s.funcionario else "não"])
+	print("moradia: %s, dívida $%d" % [mo.moradia_texto(), mo.divida])
+	print("serraria: salários pagos $%d, funcionário %s" % [salarios, "contratado" if em.funcionario else "não"])
 	print("combate: mortes %d, vezes que apanhou %d, slimes derrotados %d" % [mortes, golpes_levados, slimes_mortos])

@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-# Menu do quadro de serviços: lista os serviços do dia (Status.servicos_do_dia).
+# Menu do quadro de serviços: lista os serviços do dia (Servicos.servicos_do_dia).
 # Encomenda: entrega aqui e recebe na hora. Capinar: aceita aqui e recebe
 # quando cortar o último tufo do lote. Entrega: aceita aqui e recebe na
 # caixa de correio do destino, se chegar até as 18:00.
@@ -29,15 +29,15 @@ func _montar_lista():
 		itens.remove_child(filho)
 		filho.queue_free()
 
-	if Status.servicos_do_dia.is_empty():
+	if Servicos.servicos_do_dia.is_empty():
 		var vazio = Label.new()
 		vazio.text = "Nenhum serviço hoje.\nVolte amanhã."
 		vazio.add_theme_font_size_override("font_size", 18)
 		vazio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		itens.add_child(vazio)
 
-	for id in Status.servicos_do_dia:
-		var info = Status.SERVICOS[id]
+	for id in Servicos.servicos_do_dia:
+		var info = Servicos.SERVICOS[id]
 		var botao = Button.new()
 		botao.add_theme_font_size_override("font_size", 20)
 		var detalhe = Label.new()
@@ -48,28 +48,28 @@ func _montar_lista():
 			botao.text = "%s  ($%d)" % [info.nome, info.pagamento]
 			botao.pressed.connect(entregar.bind(id))
 			detalhe.text = "Entregar aqui: " + Status.custo_texto(info.pede)
-		elif id == Status.servico_ativo:
+		elif id == Servicos.servico_ativo:
 			botao.text = "%s  (em andamento)" % info.nome
 			botao.disabled = true
 			if info.tipo == "capinar":
 				detalhe.text = "Faltam %d tufos de mato no lote. Paga $%d ao terminar" % [
-					Status.mato_restante, info.pagamento]
+					Servicos.mato_restante, info.pagamento]
 			elif info.tipo == "praga":
 				detalhe.text = "Faltam %d slimes (floresta a leste). Paga $%d ao terminar" % [
-					Status.slimes_restantes, info.pagamento]
+					Servicos.slimes_restantes, info.pagamento]
 			else:
-				detalhe.text = "Leve o pacote até: %s (siga a seta). Prazo: 18:00" % 					Status.NOMES_DESTINOS[info.destino]
+				detalhe.text = "Leve o pacote até: %s (siga a seta). Prazo: 18:00" % 					Servicos.NOMES_DESTINOS[info.destino]
 		else:
 			botao.text = "%s  ($%d)" % [info.nome, info.pagamento]
 			botao.pressed.connect(aceitar.bind(id))
-			botao.disabled = Status.servico_ativo != ""
+			botao.disabled = Servicos.servico_ativo != ""
 			if info.tipo == "capinar":
 				detalhe.text = "Aceitar e cortar o mato do lote (precisa de foice)"
 			elif info.tipo == "praga":
-				detalhe.text = "Derrotar %d slimes na floresta a leste" % Status.PRAGA_SLIMES
+				detalhe.text = "Derrotar %d slimes na floresta a leste" % Servicos.PRAGA_SLIMES
 			else:
 				detalhe.text = "Levar um pacote de carroça até as 18:00"
-			if Status.servico_ativo != "":
+			if Servicos.servico_ativo != "":
 				detalhe.text = "Termine o serviço em andamento primeiro"
 		itens.add_child(botao)
 		itens.add_child(detalhe)
@@ -77,18 +77,18 @@ func _montar_lista():
 	dinheiro_label.text = "Dinheiro: $%d" % Status.dinheiro
 
 func entregar(id: String):
-	var info = Status.SERVICOS[id]
-	if Status.entregar_encomenda(id):
+	var info = Servicos.SERVICOS[id]
+	if Servicos.entregar_encomenda(id):
 		aviso_label.text = "Entregue! +$%d" % info.pagamento
 	else:
 		aviso_label.text = "Falta: " + Status.custo_texto(info.pede)
 	_montar_lista()
 
 func aceitar(id: String):
-	if Status.aceitar_servico(id):
-		if Status.SERVICOS[id].tipo == "capinar":
+	if Servicos.aceitar_servico(id):
+		if Servicos.SERVICOS[id].tipo == "capinar":
 			aviso_label.text = "Aceito! O mato apareceu no lote"
-		elif Status.SERVICOS[id].tipo == "praga":
+		elif Servicos.SERVICOS[id].tipo == "praga":
 			aviso_label.text = "Aceito! Os slimes ficam na floresta a leste"
 		else:
 			aviso_label.text = "Aceito! Siga a seta até o destino"

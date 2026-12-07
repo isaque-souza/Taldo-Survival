@@ -60,6 +60,6 @@ func _process(_delta):
 	fome_bar.value = Status.fome
 	energia_bar.value = Status.energia
 	dinheiro_label.text = "Dinheiro: $" + str(Status.dinheiro)
-	moradia_label.text = Status.moradia_texto()
+	moradia_label.text = Moradia.moradia_texto()
 	# Vermelho quando está devendo
-	moradia_label.modulate = Color("#FF8A80") if Status.divida > 0 else Color.WHITE
+	moradia_label.modulate = Color("#FF8A80") if Moradia.divida > 0 else Color.WHITE

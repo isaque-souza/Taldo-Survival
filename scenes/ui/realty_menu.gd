@@ -29,29 +29,29 @@ func _montar_lista():
 	_texto("Dinheiro: $%d" % Status.dinheiro)
 	itens.add_child(HSeparator.new())
 
-	if Status.casa_construida:
+	if Moradia.casa_construida:
 		_texto("Você mora na casa própria. Sem aluguel!")
 		return
 
 	# Aluguel
-	_texto(Status.moradia_texto())
-	if Status.divida > 0:
-		_botao("Pagar a dívida ($%d)" % Status.divida, pagar, Status.dinheiro < Status.divida)
-		if Status.despejado:
+	_texto(Moradia.moradia_texto())
+	if Moradia.divida > 0:
+		_botao("Pagar a dívida ($%d)" % Moradia.divida, pagar, Status.dinheiro < Moradia.divida)
+		if Moradia.despejado:
 			_dica("Despejado: a cama só volta a funcionar depois de pagar.")
 		else:
-			_dica("Cada manhã de atraso soma $%d. Com %d manhãs, despejo." % [Status.MULTA_ATRASO, Status.DIAS_ATE_DESPEJO])
+			_dica("Cada manhã de atraso soma $%d. Com %d manhãs, despejo." % [Moradia.MULTA_ATRASO, Moradia.DIAS_ATE_DESPEJO])
 	else:
-		_dica("O aluguel sai do seu bolso a cada %d dias, de manhã,\ne sobe $%d a cada cobrança. A casa própria acaba com ele." % [Status.ALUGUEL_DIAS, Status.ALUGUEL_AUMENTO])
+		_dica("O aluguel sai do seu bolso a cada %d dias, de manhã,\ne sobe $%d a cada cobrança. A casa própria acaba com ele." % [Moradia.ALUGUEL_DIAS, Moradia.ALUGUEL_AUMENTO])
 
 	# Casa própria
 	itens.add_child(HSeparator.new())
-	if Status.casa_comprada:
+	if Moradia.casa_comprada:
 		_texto("Casa comprada!")
 		_dica("Construa com B: %s.\nPronta, o aluguel acaba e você dorme lá." % Status.custo_texto(Status.CONSTRUCOES.casa.custo))
 	else:
-		_botao("Comprar a casa própria ($%d)" % Status.CASA_PRECO, comprar,
-			Status.dinheiro < Status.CASA_PRECO or Status.divida > 0)
+		_botao("Comprar a casa própria ($%d)" % Moradia.CASA_PRECO, comprar,
+			Status.dinheiro < Moradia.CASA_PRECO or Moradia.divida > 0)
 		_dica("Depois de comprar, construa com B onde quiser (%s).\nSem aluguel, e a noite em casa custa menos fome." % Status.custo_texto(Status.CONSTRUCOES.casa.custo))
 
 func _texto(t: String):
@@ -76,13 +76,13 @@ func _botao(t: String, acao: Callable, desativado: bool = false):
 	itens.add_child(botao)
 
 func pagar():
-	aviso_label.text = "Dívida paga!" if Status.pagar_divida() else "Dinheiro insuficiente!"
+	aviso_label.text = "Dívida paga!" if Moradia.pagar_divida() else "Dinheiro insuficiente!"
 	_montar_lista()
 
 func comprar():
-	if Status.comprar_casa():
+	if Moradia.comprar_casa():
 		aviso_label.text = "Casa comprada! Agora construa com B"
-	elif Status.divida > 0:
+	elif Moradia.divida > 0:
 		aviso_label.text = "Pague a dívida do aluguel primeiro"
 	else:
 		aviso_label.text = "Dinheiro insuficiente!"

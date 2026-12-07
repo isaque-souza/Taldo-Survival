@@ -28,25 +28,25 @@ func _montar_lista():
 
 	_texto("Você tem: %d madeira, %d tábua  ·  Dinheiro: $%d" % [
 		Status.recursos.madeira, Status.recursos.tabua, Status.dinheiro])
-	_botao("Serrar 1 madeira  (%d de energia)" % Status.SERRAR_ENERGIA, serrar,
+	_botao("Serrar 1 madeira  (%d de energia)" % Empresas.SERRAR_ENERGIA, serrar,
 		Status.recursos.madeira < 1)
 	_dica("Tábua vale $%d na loja; madeira, $%d" % [Status.PRECOS_VENDA.tabua, Status.PRECOS_VENDA.madeira])
 
 	itens.add_child(HSeparator.new())
-	_texto("Estoque: %d madeira  ·  Caixa: $%d" % [Status.serraria_estoque, Status.serraria_caixa])
+	_texto("Estoque: %d madeira  ·  Caixa: $%d" % [Empresas.serraria_estoque, Empresas.serraria_caixa])
 	_botao("Deixar toda a madeira no estoque", depositar, Status.recursos.madeira < 1)
-	_botao("Pegar a madeira do estoque", retirar, Status.serraria_estoque < 1)
-	_botao("Recolher o caixa ($%d)" % Status.serraria_caixa, recolher, Status.serraria_caixa < 1)
+	_botao("Pegar a madeira do estoque", retirar, Empresas.serraria_estoque < 1)
+	_botao("Recolher o caixa ($%d)" % Empresas.serraria_caixa, recolher, Empresas.serraria_caixa < 1)
 
 	itens.add_child(HSeparator.new())
-	if Status.funcionario:
-		_texto("Funcionário: contratado (hoje: %d tábuas)" % Status.tabuas_hoje)
+	if Empresas.funcionario:
+		_texto("Funcionário: contratado (hoje: %d tábuas)" % Empresas.tabuas_hoje)
 		_botao("Demitir", demitir)
 	else:
 		_texto("Funcionário: nenhum")
-		_botao("Contratar  ($%d por dia)" % Status.SALARIO_FUNCIONARIO, contratar,
-			Status.dinheiro < Status.SALARIO_FUNCIONARIO)
-	_dica("Das 8:00 às 17:00 serra %d tábuas por hora do estoque e vende.\nO salário sai do caixa (ou do seu bolso) a cada manhã." % Status.FUNCIONARIO_TABUAS_POR_HORA)
+		_botao("Contratar  ($%d por dia)" % Empresas.SALARIO_FUNCIONARIO, contratar,
+			Status.dinheiro < Empresas.SALARIO_FUNCIONARIO)
+	_dica("Das 8:00 às 17:00 serra %d tábuas por hora do estoque e vende.\nO salário sai do caixa (ou do seu bolso) a cada manhã." % Empresas.FUNCIONARIO_TABUAS_POR_HORA)
 
 func _texto(t: String):
 	var label = Label.new()
@@ -70,33 +70,33 @@ func _botao(t: String, acao: Callable, desativado: bool = false):
 	itens.add_child(botao)
 
 func serrar():
-	if Status.serrar():
+	if Empresas.serrar():
 		aviso_label.text = "+1 Tábua"
 	else:
 		aviso_label.text = "Cansado demais para serrar!" if Status.recursos.madeira > 0 else "Sem madeira"
 	_montar_lista()
 
 func depositar():
-	aviso_label.text = "Deixou %d madeira no estoque" % Status.depositar_madeira()
+	aviso_label.text = "Deixou %d madeira no estoque" % Empresas.depositar_madeira()
 	_montar_lista()
 
 func retirar():
-	aviso_label.text = "Pegou %d madeira" % Status.retirar_madeira()
+	aviso_label.text = "Pegou %d madeira" % Empresas.retirar_madeira()
 	_montar_lista()
 
 func recolher():
-	aviso_label.text = "Recolheu $%d" % Status.recolher_caixa()
+	aviso_label.text = "Recolheu $%d" % Empresas.recolher_caixa()
 	_montar_lista()
 
 func contratar():
-	if Status.contratar():
-		aviso_label.text = "Contratado! Primeiro dia pago: $%d" % Status.SALARIO_FUNCIONARIO
+	if Empresas.contratar():
+		aviso_label.text = "Contratado! Primeiro dia pago: $%d" % Empresas.SALARIO_FUNCIONARIO
 	else:
 		aviso_label.text = "Dinheiro insuficiente!"
 	_montar_lista()
 
 func demitir():
-	Status.demitir()
+	Empresas.demitir()
 	aviso_label.text = "O funcionário foi embora"
 	_montar_lista()
 

@@ -80,7 +80,7 @@ func levar_golpe(dano: float, direcao: Vector2):
 	if vida <= 0.0:
 		Status.adicionar_recurso("gosma", 1)
 		Status.avisar("+1 Gosma")
-		Status.matou_slime()
+		Servicos.matou_slime()
 		queue_free()
 
 # Folha art/mobs/slime.png: parado, se encolhendo, no ar, caindo achatado.

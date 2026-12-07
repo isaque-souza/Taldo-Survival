@@ -20,7 +20,7 @@ func can_interact() -> bool:
 	return not sleep_screen.sleeping  # não deixa dormir de novo no meio da transição
 
 func interact():
-	if Status.despejado:
+	if Moradia.despejado:
 		Status.avisar("Despejado: pague a dívida na imobiliária para usar a cama")
 	elif Status.pode_dormir():
 		sleep_screen.sleep()

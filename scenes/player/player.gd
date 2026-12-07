@@ -225,9 +225,9 @@ func _draw():
 		]), Color("#F2C14E"))
 
 func _caixa_destino() -> Node2D:
-	if Status.servico_ativo == "":
+	if Servicos.servico_ativo == "":
 		return null
-	var d = Status.SERVICOS[Status.servico_ativo].get("destino", "")
+	var d = Servicos.SERVICOS[Servicos.servico_ativo].get("destino", "")
 	for caixa in get_tree().get_nodes_in_group("caixas_correio"):
 		if caixa.destino == d:
 			return caixa

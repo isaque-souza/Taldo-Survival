@@ -1,7 +1,7 @@
 extends Node2D
 
 # Lote cercado na cidade. Quando o serviço "capinar_lote" é aceito,
-# aparecem Status.MATO_TUFOS tufos de mato para cortar com a foice.
+# aparecem Servicos.MATO_TUFOS tufos de mato para cortar com a foice.
 
 const LARGURA = 200.0
 const ALTURA = 110.0
@@ -13,7 +13,7 @@ func _ready():
 	# Tufos numa grade 4 × 2, com um pouco de variação para não ficar certinho
 	var rng = RandomNumberGenerator.new()
 	rng.seed = 7
-	for i in Status.MATO_TUFOS:
+	for i in Servicos.MATO_TUFOS:
 		var tufo = Node2D.new()
 		tufo.set_script(MATO_SCRIPT)
 		var col = i % 4
@@ -23,17 +23,17 @@ func _ready():
 			-ALTURA / 2 + 38 + lin * 42 + rng.randf_range(-5, 5))
 		add_child(tufo)
 		_tufos.append(tufo)
-	Status.servicos_mudaram.connect(_sincronizar)
+	Servicos.servicos_mudaram.connect(_sincronizar)
 	_sincronizar()
 
 # Mostra os primeiros mato_restante tufos. Ao cortar um, o próprio tufo se
 # esconde: aí a contagem já bate e não mexe em nada.
 func _sincronizar():
 	var visiveis = _tufos.filter(func(t): return t.visible).size()
-	if visiveis == Status.mato_restante:
+	if visiveis == Servicos.mato_restante:
 		return
 	for i in _tufos.size():
-		_tufos[i].visible = i < Status.mato_restante
+		_tufos[i].visible = i < Servicos.mato_restante
 
 func _draw():
 	var r = Rect2(-LARGURA / 2, -ALTURA / 2, LARGURA, ALTURA)

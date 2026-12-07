@@ -10,7 +10,7 @@ func _ready():
 	# A fantasma do modo construção também é esta cena, só que desligada
 	if process_mode == Node.PROCESS_MODE_DISABLED:
 		return
-	Status.mudar_para_casa()
+	Moradia.mudar_para_casa()
 	var cama = get_tree().get_first_node_in_group("cama")
 	if cama:
 		cama.mudar_para(global_position)

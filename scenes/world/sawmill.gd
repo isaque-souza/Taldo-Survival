@@ -26,7 +26,7 @@ func _draw():
 	Arte.desenhar(self, TEX, 3.0, 4.0)
 
 	# Funcionário: em pé do lado de fora do galpão, respirando (2 quadros)
-	if Status.funcionario:
+	if Empresas.funcionario:
 		var tam = QUADRO_FUNCIONARIO * 2.0  # 2×, como o player
 		var quadro = int(Time.get_ticks_msec() / 600) % 2
 		draw_texture_rect_region(TEX_FUNCIONARIO, Rect2(Vector2(62 - tam.x / 2, 4 - tam.y), tam),
