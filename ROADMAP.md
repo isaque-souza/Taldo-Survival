@@ -130,7 +130,8 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 - [ ] Balanceamento: jogar várias partidas do zero até a primeira empresa
   - [x] Robô, 5 partidas: primeira empresa sempre no dia 10, nenhuma morte em 30 dias; depois dela a renda pula para ~$300/dia e o aluguel fixo deixava de pesar
   - [x] Aluguel sobe $100 a cada cobrança ($100, $200, $300...): casa comprada no dia 20–21 e pronta no 23–26, com a cobrança de $300 chegando logo depois da compra
-  - [ ] Jogar de verdade (o robô joga melhor que uma pessoa) e ajustar o começo: nos dias 1–5 a energia acaba em ~1h de jogo e o dia vira 3 cochilos
+  - [x] Jogando de verdade: a coleta gastava energia demais. Árvore 8→5, pedra 12→7, veio 15→9, mato 5→3. Robô (semente 1): serraria do dia 11 para o 7, casa comprada do 19 para o 14, 3 cochilos/dia viraram 2
+  - [ ] Jogar de novo com a energia nova e ver se o meio do jogo não ficou fácil demais
 - [ ] Exportar para Mac e Windows e mandar para os amigos
 
 ### Depois do 1.0

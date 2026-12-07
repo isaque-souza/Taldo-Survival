@@ -16,6 +16,8 @@ const FOME_POR_SEGUNDO = 0.2  # zera em ~8 min (antes 0.5: ~3 min)
 # Energia cai pouco sozinha: quem gasta é o trabalho (coletar). Antes era 0.2
 # e a energia acabava por volta das 7h, deixando o resto do dia sem nada a fazer.
 const ENERGIA_POR_SEGUNDO = 0.03
+# Coletar (energy_cost nas cenas): árvore 5, pedra 7, veio 9. Eram 8, 12 e 15,
+# e jogando de verdade a energia acabava rápido demais (2026-12-07).
 
 # Vida: com fome em 0 ela cai aos poucos (~2 min reais até morrer).
 # Bem alimentado (fome acima de VIDA_REGEN_FOME), ela volta devagar sozinha.
@@ -261,9 +263,9 @@ const SERVICOS = {
 	},
 }
 const NOMES_DESTINOS = {"leste": "Sítio do leste", "sul": "Casa do sul", "norte": "Vila do norte"}
-# Tufos de mato no lote e energia por tufo (8 × 5 = 40 de energia por serviço)
+# Tufos de mato no lote e energia por tufo (8 × 3 = 24 de energia por serviço)
 const MATO_TUFOS = 8
-const MATO_ENERGIA = 5.0
+const MATO_ENERGIA = 3.0
 const PRAGA_SLIMES = 4
 
 var fome: float = 100.0
