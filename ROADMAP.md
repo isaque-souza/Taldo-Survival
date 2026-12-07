@@ -112,15 +112,17 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 - [x] Raiz Antiga bloqueia a passagem para as colinas
 - [x] Vencer abre as colinas e a mina: minério e fornalha
 
-### v0.7 · Primeira empresa  ← você está aqui
+### v0.7 · Primeira empresa
 - [x] Licença de serraria como conhecimento ($200 na Escola; construir com 25 madeiras e 10 pedras, só uma)
 - [x] Serrar na mão: 1 madeira vira 1 tábua ($12, 3× a madeira) por 3 de energia
 - [x] Contratar um funcionário ($40/dia): das 8:00 às 17:00 serra 2 tábuas por hora do estoque e vende para o caixa; trabalha também enquanto você cochila; sem salário, vai embora
 - [ ] Jogar 15 minutos com a serraria e ver se compensa (robô: caixa de ~$100–170/dia depois do salário, mas falta madeira no estoque)
 
-### v0.8 · Moradia
-- [ ] Aluguel; atrasar tem consequência
-- [ ] Comprar casa própria como grande meta
+### v0.8 · Moradia  ← você está aqui
+- [x] Aluguel: $100 a cada 7 dias, cobrado de manhã; sem dinheiro vira dívida, +$15 por manhã de atraso e despejo na 3ª (a cama só volta depois de pagar na imobiliária)
+- [x] Imobiliária na cidade: ver o aluguel, pagar a dívida e comprar a casa
+- [x] Casa própria: $3000 na imobiliária + construir com B (30 madeiras, 20 pedras, 2 barras de ferro); a cama vai para ela, o aluguel acaba e a noite custa 10 de fome em vez de 20
+- [ ] Jogar 15 minutos e ver se o aluguel aperta no começo (robô: atrasou uma vez no dia 8; casa comprada no dia 20 e pronta no 24)
 
 ### v1.0 · Lançamento
 - [ ] Menu inicial, tela de pausa e configurações

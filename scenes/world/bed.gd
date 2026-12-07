@@ -8,6 +8,7 @@ extends StaticBody2D
 
 func _ready():
 	add_to_group("interactables")
+	add_to_group("cama")
 	Status.desmaiou.connect(_on_desmaiou)
 	Status.morreu.connect(sleep_screen.morrer)
 	if Status.carregou_save:
@@ -17,7 +18,9 @@ func can_interact() -> bool:
 	return not sleep_screen.sleeping  # não deixa dormir de novo no meio da transição
 
 func interact():
-	if Status.pode_dormir():
+	if Status.despejado:
+		Status.avisar("Despejado: pague a dívida na imobiliária para usar a cama")
+	elif Status.pode_dormir():
 		sleep_screen.sleep()
 	elif Status.pode_cochilar():
 		sleep_screen.cochilar()
@@ -27,6 +30,13 @@ func interact():
 # 2:00 sem dormir: apaga onde estiver e acorda na cama
 func _on_desmaiou():
 	sleep_screen.sleep(true)
+
+# A casa própria ficou pronta: a cama vai para dentro dela (some do mapa,
+# mas continua sendo onde você dorme, acorda e renasce; F perto da porta)
+func mudar_para(pos: Vector2):
+	global_position = pos
+	visible = false
+	$CollisionShape2D.set_deferred("disabled", true)
 
 func _draw():
 	# Sombra

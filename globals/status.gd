@@ -129,6 +129,14 @@ const CONSTRUCOES = {
 		"cena": "res://scenes/world/furnace.tscn",
 		"custo": {"pedra": 15, "minerio": 3},
 	},
+	# Casa própria: comprada na imobiliária (não na Escola), construída com B.
+	# Ao ficar pronta, a cama muda para dentro dela e o aluguel acaba.
+	"casa": {
+		"nome": "Casa própria",
+		"cena": "res://scenes/world/house.tscn",
+		"custo": {"madeira": 30, "pedra": 20, "barra_ferro": 2},
+		"unica": true,
+	},
 	# Só uma serraria: o estoque, o caixa e o funcionário ficam no Status
 	"serraria": {
 		"nome": "Serraria",
@@ -151,6 +159,18 @@ const SALARIO_FUNCIONARIO = 40
 const FUNCIONARIO_TABUAS_POR_HORA = 2.0
 const FUNCIONARIO_ENTRADA = 8 * 60
 const FUNCIONARIO_SAIDA = 17 * 60
+# Moradia: a cama da cidade é alugada. A cada ALUGUEL_DIAS dias, de manhã,
+# o aluguel sai do bolso. Sem dinheiro, vira dívida e cada manhã de atraso
+# soma MULTA_ATRASO. Com DIAS_ATE_DESPEJO manhãs de atraso, você é despejado:
+# a cama não deixa mais dormir (só desmaiar às 2:00) até pagar a dívida
+# na imobiliária. A casa própria acaba com o aluguel.
+const ALUGUEL = 100
+const ALUGUEL_DIAS = 7
+const MULTA_ATRASO = 15
+const DIAS_ATE_DESPEJO = 3
+const CASA_PRECO = 3000
+# Em casa você dorme melhor: a noite custa menos fome
+const FOME_AO_DORMIR_EM_CASA = 10.0
 # Prêmio por derrotar a Raiz Antiga
 const RAIZ_PREMIO = 150
 
@@ -274,6 +294,15 @@ var funcionario: bool = false
 var tabuas_hoje: int = 0
 var _serrar_progresso: float = 0.0
 
+# Moradia: dia do próximo aluguel, quanto está devendo, há quantas manhãs,
+# se foi despejado, se comprou a casa e se ela já está construída
+var aluguel_dia: int = 1 + ALUGUEL_DIAS
+var divida: int = 0
+var dias_atraso: int = 0
+var despejado: bool = false
+var casa_comprada: bool = false
+var casa_construida: bool = false
+
 # A Raiz Antiga foi derrotada: as colinas e a mina estão abertas
 var raiz_derrotada: bool = false
 
@@ -389,8 +418,7 @@ func renascer():
 	hora = HORA_ACORDAR
 	_desmaio_avisado = false
 	morto = false
-	_pagar_funcionario()
-	sortear_servicos()
+	_novo_dia()
 	salvar()
 
 # Tenta gastar energia. Retorna false se não tiver o suficiente.
@@ -446,6 +474,10 @@ func nome_recurso(tipo: String) -> String:
 
 func sabe(id: String) -> bool:
 	return id in conhecimentos
+
+# Construções do modo B: a casa vem da imobiliária, o resto da Escola
+func pode_construir(id: String) -> bool:
+	return casa_comprada if id == "casa" else sabe(id)
 
 # Tenta comprar um conhecimento. Retorna false se já sabe ou falta dinheiro.
 func aprender(id: String) -> bool:
@@ -582,6 +614,70 @@ func _pagar_funcionario():
 	serraria_caixa -= do_caixa
 	dinheiro -= falta
 
+# --- Moradia ---
+
+# Começo de um dia novo (dormindo, desmaiando ou renascendo)
+func _novo_dia():
+	_pagar_funcionario()
+	_cobrar_aluguel()
+	sortear_servicos()
+
+func _cobrar_aluguel():
+	if casa_construida:
+		return
+	if divida > 0:
+		dias_atraso += 1
+		divida += MULTA_ATRASO
+		if dias_atraso >= DIAS_ATE_DESPEJO and not despejado:
+			despejado = true
+			avisar("Despejado! Pague $%d na imobiliária para voltar a dormir na cama" % divida)
+		elif not despejado:
+			avisar("Aluguel atrasado: deve $%d (despejo em %d dias)" % [divida, DIAS_ATE_DESPEJO - dias_atraso])
+	if dia < aluguel_dia:
+		return
+	aluguel_dia += ALUGUEL_DIAS
+	if divida == 0 and gastar_dinheiro(ALUGUEL):
+		avisar("Aluguel pago: -$%d" % ALUGUEL)
+		return
+	divida += ALUGUEL
+	if dias_atraso == 0:
+		avisar("Sem dinheiro para o aluguel: deve $%d" % divida)
+
+# Paga tudo o que deve na imobiliária e volta a poder dormir
+func pagar_divida() -> bool:
+	if divida == 0 or not gastar_dinheiro(divida):
+		return false
+	divida = 0
+	dias_atraso = 0
+	despejado = false
+	return true
+
+func comprar_casa() -> bool:
+	if casa_comprada or divida > 0 or not gastar_dinheiro(CASA_PRECO):
+		return false
+	casa_comprada = true
+	return true
+
+# A casa ficou pronta no mapa: acaba o aluguel (e a dívida, se havia)
+func mudar_para_casa():
+	if casa_construida:
+		return
+	casa_construida = true
+	divida = 0
+	dias_atraso = 0
+	despejado = false
+	avisar("Casa própria! Acabou o aluguel")
+
+# "Aluguel: $100 no dia 8", para o HUD
+func moradia_texto() -> String:
+	if casa_construida:
+		return "Casa própria"
+	if despejado:
+		return "Despejado! Deve $%d" % divida
+	if divida > 0:
+		return "Aluguel atrasado: $%d" % divida
+	return "Aluguel: $%d no dia %d" % [ALUGUEL, aluguel_dia]
+
 # Sobe ou desce da carroça. Retorna false se não tiver carroça.
 func alternar_carroca() -> bool:
 	if not montado and not tem_ferramenta("carroca"):
@@ -710,12 +806,12 @@ func dormir(foi_desmaio: bool = false):
 	energia = ENERGIA_AO_DESMAIAR if foi_desmaio else 100.0
 	if fome > 0.0:
 		vida = VIDA_MAX
-	fome = clamp(fome - FOME_AO_DORMIR, 0.0, 100.0)
+	var custo_fome = FOME_AO_DORMIR_EM_CASA if casa_construida else FOME_AO_DORMIR
+	fome = clamp(fome - custo_fome, 0.0, 100.0)
 	dia += 1
 	hora = HORA_ACORDAR
 	_desmaio_avisado = false
-	_pagar_funcionario()
-	sortear_servicos()
+	_novo_dia()
 	salvar()
 
 # Volta tudo ao começo para uma partida nova
@@ -745,6 +841,12 @@ func reiniciar():
 	funcionario = false
 	tabuas_hoje = 0
 	_serrar_progresso = 0.0
+	aluguel_dia = 1 + ALUGUEL_DIAS
+	divida = 0
+	dias_atraso = 0
+	despejado = false
+	casa_comprada = false
+	casa_construida = false
 	sortear_servicos()
 
 # Hora no formato "06:00", de 10 em 10 minutos como num relógio de jogo
@@ -778,6 +880,12 @@ func salvar():
 		"serraria_estoque": serraria_estoque,
 		"serraria_caixa": serraria_caixa,
 		"funcionario": funcionario,
+		"aluguel_dia": aluguel_dia,
+		"divida": divida,
+		"dias_atraso": dias_atraso,
+		"despejado": despejado,
+		"casa_comprada": casa_comprada,
+		"casa_construida": casa_construida,
 	}
 	var arquivo = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	arquivo.store_string(JSON.stringify(dados, "\t"))
@@ -840,6 +948,13 @@ func carregar():
 	serraria_estoque = int(dados.get("serraria_estoque", 0))
 	serraria_caixa = int(dados.get("serraria_caixa", 0))
 	funcionario = bool(dados.get("funcionario", false))
+	# Save de antes do aluguel: o primeiro vence uma semana depois do dia salvo
+	aluguel_dia = int(dados.get("aluguel_dia", dia + ALUGUEL_DIAS))
+	divida = int(dados.get("divida", 0))
+	dias_atraso = int(dados.get("dias_atraso", 0))
+	despejado = bool(dados.get("despejado", false))
+	casa_comprada = bool(dados.get("casa_comprada", false))
+	casa_construida = bool(dados.get("casa_construida", false))
 	hora = HORA_ACORDAR
 	carregou_save = true
 

@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/mailbox.tscn" id="17_caixa"]
 [ext_resource type="PackedScene" path="res://scenes/world/penhasco.tscn" id="20_penhasco"]
 [ext_resource type="PackedScene" path="res://scenes/world/raiz_antiga.tscn" id="21_raiz"]
+[ext_resource type="PackedScene" path="res://scenes/world/realty.tscn" id="22_realty"]
 
 [sub_resource type="Gradient" id="Gradient_dia_noite"]
 offsets = PackedFloat32Array(0, 0.2083, 0.2708, 0.3333, 0.7083, 0.7708, 0.8333, 1)
@@ -147,6 +148,9 @@ position = Vector2(180, 580)
 [node name="JobBoard" parent="World/Actors" instance=ExtResource("15_board")]
 position = Vector2(500, 450)
 
+[node name="Realty" parent="World/Actors" instance=ExtResource("22_realty")]
+position = Vector2(90, 380)
+
 [node name="CaixaLeste" parent="World/Actors" instance=ExtResource("17_caixa")]
 position = Vector2(1850, 500)
 destino = "leste"
@@ -261,6 +265,11 @@ show_percentage = false
 unique_name_in_owner = true
 theme_override_font_sizes/font_size = 22
 text = "Dinheiro: $0"
+
+[node name="MoradiaLabel" type="Label" parent="HUD/Painel"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 18
+text = "Aluguel"
 
 [node name="AvisoLabel" type="Label" parent="HUD"]
 unique_name_in_owner = true

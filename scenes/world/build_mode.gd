@@ -64,7 +64,7 @@ func _process(_delta):
 func _entrar():
 	_opcoes = []
 	for id in Status.CONSTRUCOES:
-		if Status.sabe(id):
+		if Status.pode_construir(id):
 			_opcoes.append(id)
 	if _opcoes.is_empty():
 		Status.avisar("Você ainda não sabe construir nada (aprenda na Escola)")

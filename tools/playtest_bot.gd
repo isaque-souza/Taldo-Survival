@@ -26,10 +26,12 @@ extends SceneTree
 # Depois, com a fornalha, funde minério em barras antes de vender.
 # Serraria: com o funcionário, deixa a madeira no estoque em vez de vender
 # e recolhe o caixa sempre que passa para vender.
+# Moradia: paga dívida de aluguel quando tem dinheiro; despejado, espera
+# desmaiar. No fim compra a casa e constrói.
 
 const VELOCIDADE = 200.0
 const RESERVA_COMIDA = 20  # dinheiro que ele não gasta em conhecimento
-const OBJETIVOS = ["mesa_trabalho", "build_mesa", "machado_pedra", "craft_machado", "picareta", "craft_picareta", "espada_pedra", "craft_espada", "raiz", "foice", "craft_foice", "carroca", "craft_carroca", "fornalha", "build_fornalha", "serraria", "build_serraria", "contratar", "juntar_dinheiro"]
+const OBJETIVOS = ["mesa_trabalho", "build_mesa", "machado_pedra", "craft_machado", "picareta", "craft_picareta", "espada_pedra", "craft_espada", "raiz", "foice", "craft_foice", "carroca", "craft_carroca", "fornalha", "build_fornalha", "serraria", "build_serraria", "contratar", "comprar_casa", "build_casa", "juntar_dinheiro"]
 
 var s  # Status (autoload)
 var main
@@ -45,6 +47,7 @@ var serraria = null
 var raiz = null
 var tentativas_raiz: int = 0
 var quadro_menu
+var imobiliaria_menu
 var lote
 
 var max_dias: int = 15
@@ -91,8 +94,12 @@ func _initialize():
 	school_menu = actors.get_node("School/SchoolMenu")
 	build = main.get_node("World/BuildMode")
 	quadro_menu = actors.get_node("JobBoard/JobBoardMenu")
+	imobiliaria_menu = actors.get_node("Realty/RealtyMenu")
 	lote = main.get_node("World/Lote")
 	raiz = actors.get_node("RaizAntiga")
+	s.aviso.connect(func(t):
+		if "luguel" in t or "Despej" in t or "Casa" in t:
+			evento(t))
 	s.morreu.connect(func():
 		mortes += 1
 		evento("MORREU (%s)" % ("fome" if s.fome <= 0 else "slime")))
@@ -167,7 +174,19 @@ func andar(pos: Vector2):
 func perto_de(n: Node2D) -> Vector2:
 	return n.global_position + Vector2(0, 30)
 
+# Quita a dívida do aluguel se der, sem passar fome
+func pagar_aluguel():
+	if s.divida == 0 or s.dinheiro < s.divida + RESERVA_COMIDA:
+		return
+	await andar(perto_de(imobiliaria_menu.get_parent()))
+	imobiliaria_menu.pagar()
+	if s.divida == 0:
+		evento("Pagou a dívida do aluguel")
+
 func usar_cama():
+	await pagar_aluguel()
+	if s.despejado:
+		return
 	await andar(perto_de(bed))
 	bed.interact()
 	await process_frame
@@ -196,6 +215,7 @@ func reserva() -> Dictionary:
 		"craft_espada": return s.FERRAMENTAS.espada_pedra.custo
 		"build_fornalha": return s.CONSTRUCOES.fornalha.custo
 		"build_serraria": return s.CONSTRUCOES.serraria.custo
+		"build_casa": return s.CONSTRUCOES.casa.custo
 	return {}
 
 func tentar_objetivo():
@@ -228,6 +248,16 @@ func tentar_objetivo():
 				if s.funcionario:
 					salarios += s.SALARIO_FUNCIONARIO
 					avancar("contratou funcionário")
+		"comprar_casa":
+			if s.dinheiro >= s.CASA_PRECO + s.ALUGUEL + RESERVA_COMIDA and s.divida == 0:
+				await andar(perto_de(imobiliaria_menu.get_parent()))
+				imobiliaria_menu.comprar()
+				if s.casa_comprada:
+					avancar("comprou a casa")
+		"build_casa":
+			if s.tem_recursos(s.CONSTRUCOES.casa.custo):
+				if await construir("casa", Vector2(72, 720)):
+					avancar("construiu a casa")
 		"raiz":
 			await lutar_raiz()
 		"craft_machado", "craft_picareta", "craft_foice", "craft_carroca", "craft_espada":
@@ -476,6 +506,7 @@ func vender_sobras():
 			var antes = s.dinheiro
 			shop_menu.vender(t, sobra)
 			ganho_dia += s.dinheiro - antes
+	await pagar_aluguel()
 
 # Come até a fome passar de `meta`, se o dinheiro deixar (já na loja)
 func comer_ate(meta: float):
@@ -551,6 +582,10 @@ func jogar_dia():
 	if not s.morto and s.dia == dia:
 		var tinha = s.funcionario
 		await usar_cama()
+		if s.despejado and s.dia == dia:
+			evento("Despejado: sem cama, espera desmaiar")
+			while s.dia == dia:
+				await esperar(5.0)
 		if tinha and s.funcionario:
 			salarios += s.SALARIO_FUNCIONARIO
 		elif tinha:
@@ -571,5 +606,6 @@ func relatorio():
 	print("serviços: ", servicos_feitos)
 	print("coletas: ", coletas, "  dia final: ", s.dia)
 	print("Raiz Antiga: %s em %d tentativa(s)" % ["derrotada" if s.raiz_derrotada else "viva", tentativas_raiz])
+	print("moradia: %s, dívida $%d" % [s.moradia_texto(), s.divida])
 	print("serraria: salários pagos $%d, funcionário %s" % [salarios, "contratado" if s.funcionario else "não"])
 	print("combate: mortes %d, vezes que apanhou %d, slimes derrotados %d" % [mortes, golpes_levados, slimes_mortos])

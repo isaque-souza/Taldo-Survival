@@ -7,6 +7,7 @@ extends CanvasLayer
 @onready var energia_bar: ProgressBar = %EnergiaBar
 @onready var dinheiro_label: Label = %DinheiroLabel
 @onready var aviso_label: Label = %AvisoLabel
+@onready var moradia_label: Label = %MoradiaLabel
 
 const AVISO_TEMPO = 2.0
 var _aviso_tween: Tween
@@ -32,3 +33,6 @@ func _process(_delta):
 	fome_bar.value = Status.fome
 	energia_bar.value = Status.energia
 	dinheiro_label.text = "Dinheiro: $" + str(Status.dinheiro)
+	moradia_label.text = Status.moradia_texto()
+	# Vermelho quando está devendo
+	moradia_label.modulate = Color("#FF8A80") if Status.divida > 0 else Color.WHITE
