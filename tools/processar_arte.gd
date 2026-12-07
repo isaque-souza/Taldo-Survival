@@ -26,40 +26,67 @@ func _init():
 		_processar(origem.path_join(item.arquivo), item)
 	quit()
 
+var _so_alfa := false  # imagem já veio com fundo transparente: não mexe nos claros
+
 func _processar(caminho: String, item: Dictionary):
 	var img = Image.load_from_file(caminho)
 	if img == null:
 		push_error("Não abriu: " + caminho)
 		return
 	img.convert(Image.FORMAT_RGBA8)
+	_so_alfa = img.get_pixel(0, 0).a < 0.5
 	_tirar_fundo(img)
 	if item.get("brancos_presos", false):
 		_tirar_brancos_presos(img)
 
-	var cols: int = item.cols
-	var linhas: int = item.linhas
-	var cel = Vector2(img.get_width() / float(cols), img.get_height() / float(linhas))
+	# Células: a grade cols × linhas da folha inteira, ou "regioes"
+	# ([x, y, w, h] cada) quando a imagem tem vários itens soltos
+	var celulas: Array[Rect2i] = []
+	var cols: int
+	var linhas: int
+	if item.has("regioes"):
+		for r in item.regioes:
+			celulas.append(Rect2i(r[0], r[1], r[2], r[3]))
+		cols = celulas.size()
+		linhas = 1
+	else:
+		cols = item.cols
+		linhas = item.linhas
+		var cel = Vector2(img.get_width() / float(cols), img.get_height() / float(linhas))
+		for l in linhas:
+			for c in cols:
+				celulas.append(Rect2i(int(c * cel.x), int(l * cel.y), int(cel.x), int(cel.y)))
 
-	# União do conteúdo de todos os quadros, relativa ao canto de cada célula
+	# Conteúdo de cada célula, relativo ao canto dela
+	var conteudos: Array[Rect2] = []
 	var uniao := Rect2()
-	for l in linhas:
-		for c in cols:
-			var r = _conteudo(img, Rect2i(int(c * cel.x), int(l * cel.y), int(cel.x), int(cel.y)))
-			if r.size == Vector2.ZERO:
-				continue
-			r.position -= Vector2(int(c * cel.x), int(l * cel.y))
+	var maior := Vector2.ZERO
+	for cel in celulas:
+		var r = _conteudo(img, cel)
+		r.position -= Vector2(cel.position)
+		conteudos.append(r)
+		if r.size != Vector2.ZERO:
 			uniao = r if uniao.size == Vector2.ZERO else uniao.merge(r)
+			maior = maior.max(r.size)
 
+	# Grade: mesma janela (a união) em todo quadro, para a animação não tremer.
+	# Regiões soltas: cada item centrado embaixo num quadro do tamanho do maior.
 	var p: float = item.pixel
-	var quadro = Vector2i(ceili(uniao.size.x / p), ceili(uniao.size.y / p))
+	var janela = uniao.size if not item.has("regioes") else maior
+	var quadro = Vector2i(ceili(janela.x / p), ceili(janela.y / p))
 	var saida = Image.create(quadro.x * cols, quadro.y * linhas, false, Image.FORMAT_RGBA8)
-	for l in linhas:
-		for c in cols:
-			var canto = Vector2(int(c * cel.x), int(l * cel.y)) + uniao.position
-			for y in quadro.y:
-				for x in quadro.x:
-					var cor = _amostra(img, canto + Vector2(x, y) * p, p)
-					saida.set_pixel(c * quadro.x + x, l * quadro.y + y, cor)
+	for i in celulas.size():
+		var canto: Vector2
+		if item.has("regioes"):
+			var r = conteudos[i]
+			canto = Vector2(celulas[i].position) + r.position + Vector2((r.size.x - janela.x) / 2, r.size.y - janela.y)
+		else:
+			canto = Vector2(celulas[i].position) + uniao.position
+		var c = i % cols
+		var l = i / cols
+		for y in quadro.y:
+			for x in quadro.x:
+				saida.set_pixel(c * quadro.x + x, l * quadro.y + y, _amostra(img, canto + Vector2(x, y) * p, p))
 
 	var destino = ProjectSettings.globalize_path("res://" + item.destino)
 	DirAccess.make_dir_recursive_absolute(destino.get_base_dir())
@@ -67,6 +94,8 @@ func _processar(caminho: String, item: Dictionary):
 	print("%s: quadro %dx%d, folha %dx%d" % [item.destino, quadro.x, quadro.y, saida.get_width(), saida.get_height()])
 
 func _fundo(c: Color) -> bool:
+	if _so_alfa:
+		return c.a < 0.5
 	return c.a < 0.5 or (c.s < LIMIAR_SATURACAO and c.v > LIMIAR_CLARO)
 
 # Preenchimento a partir das bordas: só some o fundo ligado à borda
@@ -176,4 +205,23 @@ const ITENS = [
 	{"arquivo": "Eclosão de Raiz em Pixel Art.png", "destino": "art/mobs/raiz_ataque.png", "cols": 3, "linhas": 1, "pixel": 25.0},
 	{"arquivo": "Árvore Pixelada com Relva.png", "destino": "art/mundo/arvore.png", "cols": 1, "linhas": 1, "pixel": 40.0},
 	{"arquivo": "Tronco Cortado com Relva e Aparas.png", "destino": "art/mundo/toco.png", "cols": 1, "linhas": 1, "pixel": 75.0},
+	# Folha com vários itens soltos (regiões achadas pelo contorno de cada um;
+	# as etiquetas de texto do ChatGPT ficam de fora)
+	{"arquivo": "Folha de Sprites Pixel Art para Jogo.png", "destino": "art/mundo/arbusto.png", "pixel": 7.5, "regioes": [[40, 60, 128, 96]]},
+	{"arquivo": "Folha de Sprites Pixel Art para Jogo.png", "destino": "art/mundo/pedra.png", "pixel": 7.5, "regioes": [[236, 52, 124, 104]]},
+	{"arquivo": "Folha de Sprites Pixel Art para Jogo.png", "destino": "art/mundo/veio_minerio.png", "pixel": 7.5, "regioes": [[432, 52, 128, 104]]},
+	{"arquivo": "Folha de Sprites Pixel Art para Jogo.png", "destino": "art/mundo/mato.png", "pixel": 7.5, "regioes": [[620, 40, 130, 120], [748, 40, 112, 120]]},
+	{"arquivo": "Folha de Sprites Pixel Art para Jogo.png", "destino": "art/mundo/lapide.png", "pixel": 7.5, "regioes": [[916, 36, 140, 124]]},
+	{"arquivo": "Folha de Sprites Pixel Art para Jogo.png", "destino": "art/mundo/penhasco.png", "pixel": 7.5, "regioes": [[1112, 32, 384, 124]]},
+	{"arquivo": "Folha de Sprites Pixel Art para Jogo.png", "destino": "art/predios/loja.png", "pixel": 7.5, "regioes": [[20, 284, 376, 334]]},
+	{"arquivo": "Folha de Sprites Pixel Art para Jogo.png", "destino": "art/predios/escola.png", "pixel": 7.5, "regioes": [[418, 252, 364, 360]]},
+	{"arquivo": "Folha de Sprites Pixel Art para Jogo.png", "destino": "art/predios/imobiliaria.png", "pixel": 7.5, "regioes": [[798, 340, 292, 270]]},
+	{"arquivo": "Folha de Sprites Pixel Art para Jogo.png", "destino": "art/predios/casa.png", "pixel": 7.5, "regioes": [[1106, 236, 396, 376]]},
+	{"arquivo": "Folha de Sprites Pixel Art para Jogo.png", "destino": "art/predios/cama.png", "pixel": 7.5, "regioes": [[30, 690, 128, 236]]},
+	{"arquivo": "Folha de Sprites Pixel Art para Jogo.png", "destino": "art/predios/quadro.png", "pixel": 7.5, "regioes": [[196, 690, 176, 236]]},
+	{"arquivo": "Folha de Sprites Pixel Art para Jogo.png", "destino": "art/predios/caixa_correio.png", "pixel": 7.5, "regioes": [[414, 690, 120, 236]]},
+	{"arquivo": "Folha de Sprites Pixel Art para Jogo.png", "destino": "art/predios/mesa.png", "pixel": 7.5, "regioes": [[576, 690, 172, 236]]},
+	{"arquivo": "Folha de Sprites Pixel Art para Jogo.png", "destino": "art/predios/fornalha.png", "pixel": 7.5, "regioes": [[770, 690, 176, 236]]},
+	{"arquivo": "Folha de Sprites Pixel Art para Jogo.png", "destino": "art/predios/serraria.png", "pixel": 7.5, "regioes": [[956, 680, 284, 246]]},
+	{"arquivo": "Folha de Sprites Pixel Art para Jogo.png", "destino": "art/predios/carroca.png", "pixel": 7.5, "regioes": [[1250, 690, 262, 236]]},
 ]

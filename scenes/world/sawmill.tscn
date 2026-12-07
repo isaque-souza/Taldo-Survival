@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/sawmill_menu.tscn" id="2_menu"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_serraria"]
-size = Vector2(80, 16)
+size = Vector2(100, 16)
 
 [node name="Sawmill" type="StaticBody2D"]
 script = ExtResource("1_sawmill")

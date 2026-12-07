@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scenes/world/house.gd" id="1_house"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_casa"]
-size = Vector2(108, 28)
+size = Vector2(140, 28)
 
 [node name="House" type="StaticBody2D"]
 script = ExtResource("1_house")

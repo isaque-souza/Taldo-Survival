@@ -24,6 +24,7 @@ const TEX_ANDAR = preload("res://art/player/player_walk.png")
 const TEX_ACOES = preload("res://art/player/player_acoes.png")
 const QUADRO_ANDAR = Vector2i(17, 22)
 const QUADRO_ACOES = Vector2i(25, 25)
+const TEX_CARROCA = preload("res://art/predios/carroca.png")
 const ANIM_ATAQUE = 0.28  # o golpe desenhado dura mais que o acerto, para dar para ver
 const PE = 16.0  # base da colisão: onde ficam os pés do desenho
 
@@ -205,12 +206,7 @@ func alternar_carroca():
 # uma seta em volta do player apontando para a caixa de correio de destino
 func _draw():
 	if Status.montado:
-		draw_rect(Rect2(-18, -4, 36, 16), Color("#8A5A32"))
-		draw_rect(Rect2(-18, -4, 36, 4), Color("#A87443"))
-		draw_circle(Vector2(-12, 13), 6, Color("#3B2A1A"))
-		draw_circle(Vector2(12, 13), 6, Color("#3B2A1A"))
-		draw_circle(Vector2(-12, 13), 2, Color("#C9A46A"))
-		draw_circle(Vector2(12, 13), 2, Color("#C9A46A"))
+		Arte.desenhar(self, TEX_CARROCA, 2.0, PE + 4.0)  # 2×, como o player
 
 	if _golpe > 0.0:
 		# Arco do golpe: mais grosso com espada

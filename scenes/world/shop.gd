@@ -1,5 +1,7 @@
 extends StaticBody2D
 
+const TEX = preload("res://art/predios/loja.png")
+
 # Balcão da loja: F perto dele abre o menu (vender recursos e comprar comida)
 
 @onready var menu = $ShopMenu
@@ -14,22 +16,4 @@ func interact():
 	menu.open()
 
 func _draw():
-	# Sombra
-	draw_rect(Rect2(-42, -4, 84, 12), Color("#3F5A30"))
-
-	# Corpo do balcão
-	draw_rect(Rect2(-40, -30, 80, 30), Color("#8A5A35"))
-
-	# Tampo
-	draw_rect(Rect2(-44, -36, 88, 8), Color("#B07A48"))
-
-	# Tábuas da frente
-	draw_line(Vector2(-13, -28), Vector2(-13, 0), Color("#6E4628"), 2.0)
-	draw_line(Vector2(13, -28), Vector2(13, 0), Color("#6E4628"), 2.0)
-
-	# Placa
-	draw_rect(Rect2(-22, -62, 44, 20), Color("#E8D9A8"))
-	draw_line(Vector2(-14, -42), Vector2(-14, -36), Color("#6E4628"), 2.0)
-	draw_line(Vector2(14, -42), Vector2(14, -36), Color("#6E4628"), 2.0)
-	draw_string(ThemeDB.fallback_font, Vector2(-17, -47), "LOJA",
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#6E4628"))
+	Arte.desenhar(self, TEX, 3.0, 4.0)

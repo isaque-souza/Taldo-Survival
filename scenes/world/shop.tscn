@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/shop_menu.tscn" id="2_menu"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_balcao"]
-size = Vector2(88, 24)
+size = Vector2(132, 24)
 
 [node name="Shop" type="StaticBody2D"]
 script = ExtResource("1_shop")

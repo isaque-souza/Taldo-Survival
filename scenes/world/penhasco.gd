@@ -23,21 +23,32 @@ func _montar():
 	ret.size = tamanho
 	shape.shape = ret
 
+# Textura art/mundo/penhasco.png em 3×: a faixa de cima é grama, o resto
+# é o paredão de terra. Repete a terra no retângulo todo e põe a grama só
+# na borda de cima, para o paredão vertical não virar degraus.
+const TEX = preload("res://art/mundo/penhasco.png")
+const ESCALA = 3.0
+const GRAMA = 7  # linhas de grama no topo da textura (a grama "escorre" até a 6)
+static var _terra: ImageTexture
+static var _grama: ImageTexture
+
+func _texturas():
+	if _terra:
+		return
+	var img = TEX.get_image()
+	# Sem a coluna da borda de cada lado e sem a última linha: são contorno,
+	# e repetidos virariam riscos escuros no meio do paredão
+	var w = img.get_width() - 2
+	_grama = ImageTexture.create_from_image(img.get_region(Rect2i(1, 0, w, GRAMA)))
+	_terra = ImageTexture.create_from_image(img.get_region(Rect2i(1, GRAMA, w, img.get_height() - GRAMA - 1)))
+
 func _draw():
+	_texturas()
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	var r = Rect2(-tamanho / 2.0, tamanho)
-	draw_rect(r, Color("#5E5A52"))
-	draw_rect(r.grow(-8), Color("#76705F"))
-	# Faixas de pedra a cada 48px, alternando o tom
-	var vertical = tamanho.y >= tamanho.x
-	var comprimento = tamanho.y if vertical else tamanho.x
-	var passos = int(comprimento / 48.0)
-	for i in passos:
-		if i % 2 == 0:
-			continue
-		var faixa: Rect2
-		if vertical:
-			faixa = Rect2(r.position.x + 8, r.position.y + i * 48, tamanho.x - 16, 48)
-		else:
-			faixa = Rect2(r.position.x + i * 48, r.position.y + 8, 48, tamanho.y - 16)
-		draw_rect(faixa, Color("#6A6556"))
+	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE * ESCALA)
+	var rr = Rect2(r.position / ESCALA, r.size / ESCALA)
+	draw_texture_rect(_terra, rr, true)
+	draw_texture_rect(_grama, Rect2(rr.position, Vector2(rr.size.x, GRAMA)), true)
+	draw_set_transform(Vector2.ZERO)
 	draw_rect(r, Color("#3E3B35"), false, 3.0)

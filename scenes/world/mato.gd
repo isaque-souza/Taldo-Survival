@@ -1,5 +1,8 @@
 extends Node2D
 
+# Em 2×: em 3× os tufos se encostariam no lote
+const TEX = preload("res://art/mundo/mato.png")
+
 # Um tufo de mato do lote. Só dá para cortar com a foice. Quem cria e
 # mostra/esconde os tufos é o Lote, conforme Status.mato_restante.
 
@@ -25,7 +28,4 @@ func interact():
 		Status.avisar("Mato cortado (faltam %d)" % Status.mato_restante)
 
 func _draw():
-	draw_circle(Vector2(0, 0), 10, Color("#4F6B2A"))
-	for i in range(-2, 3):
-		draw_line(Vector2(i * 4, 2), Vector2(i * 6, -16 + abs(i) * 3), Color("#7FA03A"), 3.0)
-	draw_line(Vector2(-1, 2), Vector2(2, -18), Color("#A3C455"), 2.0)
+	Arte.desenhar(self, TEX, 2.0, 4.0, 2, 0)  # quadro 0 = inteiro (cortado, o tufo some)

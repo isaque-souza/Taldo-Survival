@@ -106,28 +106,28 @@ Os itens já marcados com "Kenney?" podem sair do pacote; só gere se não achar
   ```
   Toco de árvore cortado, com anéis visíveis no topo e serragem em volta.
   ```
-- [ ] **Arbusto** (Kenney?) · 16×16 · `art/mundo/arbusto.png`
+- [x] **Arbusto** (Kenney?) · 16×16 · `art/mundo/arbusto.png`
   ```
   Arbusto verde baixo e arredondado.
   ```
-- [ ] **Pedra** · 16×16 · `art/mundo/pedra.png`
+- [x] **Pedra** · 16×16 · `art/mundo/pedra.png`
   ```
   Pedra cinza grande de coleta, com rachaduras e um lado mais claro.
   ```
-- [ ] **Veio de minério** · 16×16 · `art/mundo/veio_minerio.png`
+- [x] **Veio de minério** · 16×16 · `art/mundo/veio_minerio.png`
   ```
   Pedra cinza-escura com pontos de minério laranja-cobre brilhante.
   ```
-- [ ] **Mato do lote** · 16×16, 2 quadros (32×16) · `art/mundo/mato.png`
+- [x] **Mato do lote** · 16×16, 2 quadros (32×16) · `art/mundo/mato.png`
   ```
   Tufo de mato alto e desarrumado. 2 quadros: inteiro e cortado rente ao chão.
   ```
-- [ ] **Lápide** · 16×16 · `art/mundo/lapide.png`
+- [x] **Lápide** · 16×16 · `art/mundo/lapide.png`
   ```
   Lápide de pedra pequena e arredondada, com uma cruz gravada e um
   saquinho de pano ao lado (os itens que ficaram).
   ```
-- [ ] **Penhasco das colinas** · tile 16×16 que repete na horizontal · `art/mundo/penhasco.png`
+- [x] **Penhasco das colinas** · tile 16×16 que repete na horizontal · `art/mundo/penhasco.png`
   ```
   Tile de penhasco de pedra marrom-acinzentada visto de cima, borda de
   grama no topo, que encaixe sem emenda repetido lado a lado.
@@ -135,52 +135,52 @@ Os itens já marcados com "Kenney?" podem sair do pacote; só gere se não achar
 
 ### Construções
 
-- [ ] **Loja** · 48×48 · `art/predios/loja.png` (Kenney? montar com tiles)
+- [x] **Loja** · 48×48 · `art/predios/loja.png` (Kenney? montar com tiles)
   ```
   Pequena mercearia de madeira com toldo listrado vermelho e branco,
   balcão na frente com pães e caixotes de verdura, porta no centro.
   ```
-- [ ] **Escola de Ofícios** · 48×48 · `art/predios/escola.png`
+- [x] **Escola de Ofícios** · 48×48 · `art/predios/escola.png`
   ```
   Prédio de tijolos claros com telhado vermelho, porta de madeira,
   duas janelas e um sino pequeno no topo. Ar de oficina-escola.
   ```
-- [ ] **Imobiliária** · 32×32 · `art/predios/imobiliaria.png`
+- [x] **Imobiliária** · 32×32 · `art/predios/imobiliaria.png`
   ```
   Escritório pequeno de paredes creme e telhado verde-escuro, vitrine
   com plaquinhas de casas à venda, porta escura no centro.
   ```
-- [ ] **Cama alugada** · 16×16 · `art/predios/cama.png`
+- [x] **Cama alugada** · 16×16 · `art/predios/cama.png`
   ```
   Cama de solteiro de madeira vista de cima, cobertor azul, travesseiro branco.
   ```
-- [ ] **Casa própria** · 48×48 · `art/predios/casa.png`
+- [x] **Casa própria** · 48×48 · `art/predios/casa.png`
   ```
   Casinha aconchegante de tábuas de madeira clara, telhado azul,
   chaminé de pedra, porta no centro, duas janelas com luz amarela.
   ```
-- [ ] **Quadro de serviços** · 16×16 · `art/predios/quadro.png`
+- [x] **Quadro de serviços** · 16×16 · `art/predios/quadro.png`
   ```
   Quadro de avisos de madeira em dois postes, com papéis presos.
   ```
-- [ ] **Caixa de correio** · 16×16 · `art/predios/caixa_correio.png`
+- [x] **Caixa de correio** · 16×16 · `art/predios/caixa_correio.png`
   ```
   Caixa de correio de metal vermelho num poste de madeira, bandeirinha levantada.
   ```
-- [ ] **Mesa de trabalho** · 16×16 · `art/predios/mesa.png`
+- [x] **Mesa de trabalho** · 16×16 · `art/predios/mesa.png`
   ```
   Bancada de carpinteiro de madeira com martelo e serrote em cima.
   ```
-- [ ] **Fornalha** · 16×24 · `art/predios/fornalha.png`
+- [x] **Fornalha** · 16×24 · `art/predios/fornalha.png`
   ```
   Fornalha de pedra com chaminé curta e boca com fogo laranja aceso.
   ```
-- [ ] **Serraria** · 32×32 · `art/predios/serraria.png`
+- [x] **Serraria** · 32×32 · `art/predios/serraria.png`
   ```
   Galpão aberto de madeira com telhado marrom, bancada com serra
   circular no centro e pilha de toras ao lado.
   ```
-- [ ] **Carroça** · 32×16 · `art/predios/carroca.png`
+- [x] **Carroça** · 32×16 · `art/predios/carroca.png`
   ```
   Carroça de madeira de duas rodas puxada à mão, vista de lado-cima, vazia.
   ```

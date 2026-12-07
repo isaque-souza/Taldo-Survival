@@ -1,5 +1,7 @@
 extends StaticBody2D
 
+const TEX = preload("res://art/predios/cama.png")
+
 # Cama: F perto dela dorme (depois das 18:00) e começa um novo dia.
 # De dia, com pouca energia, dá para cochilar algumas horas.
 # Quem morre acorda aqui (a última cama em que dormiu).
@@ -39,26 +41,8 @@ func mudar_para(pos: Vector2):
 	$CollisionShape2D.set_deferred("disabled", true)
 
 func _draw():
-	# Sombra
-	draw_rect(Rect2(-30, -4, 60, 10), Color("#3F5A30"))
+	Arte.desenhar(self, TEX, 3.0, 4.0)
 
-	# Estrutura de madeira
-	draw_rect(Rect2(-28, -50, 56, 50), Color("#7A4E2D"))
-
-	# Colchão
-	draw_rect(Rect2(-24, -44, 48, 40), Color("#E8E2D0"))
-
-	# Cobertor
-	draw_rect(Rect2(-24, -28, 48, 24), Color("#4A6FA5"))
-	draw_line(Vector2(-24, -28), Vector2(24, -28), Color("#36547F"), 2.0)
-
-	# Travesseiro
-	draw_rect(Rect2(-16, -42, 32, 10), Color("#FFFFFF"))
-
-	# Cabeceira
-	draw_rect(Rect2(-30, -56, 60, 8), Color("#5C3A20"))
-
-# Partida carregada do save: você acorda ao lado da cama
 func _colocar_player_ao_lado():
 	var player = get_tree().get_first_node_in_group("player")
 	if player:
