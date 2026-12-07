@@ -127,11 +127,11 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 ### v1.0 · Lançamento  ← você está aqui
 - [x] Menu inicial, tela de pausa e configurações (tela inicial com continuar/novo jogo; Esc pausa; tela cheia, VSync, volume e lista de controles em `user://config.cfg`)
 - [x] Arte própria ou pacote de sprites consistente (lista, tamanhos e prompts em `art/ARTE.md`; tudo trocado por sprites, processados por `tools/processar_arte.gd`)
-- [ ] Balanceamento: jogar várias partidas do zero até a primeira empresa
+- [x] Balanceamento: jogar várias partidas do zero até a primeira empresa
   - [x] Robô, 5 partidas: primeira empresa sempre no dia 10, nenhuma morte em 30 dias; depois dela a renda pula para ~$300/dia e o aluguel fixo deixava de pesar
   - [x] Aluguel sobe $100 a cada cobrança ($100, $200, $300...): casa comprada no dia 20–21 e pronta no 23–26, com a cobrança de $300 chegando logo depois da compra
   - [x] Jogando de verdade: a coleta gastava energia demais. Árvore 8→5, pedra 12→7, veio 15→9, mato 5→3. Robô (semente 1): serraria do dia 11 para o 7, casa comprada do 19 para o 14, 3 cochilos/dia viraram 2
-  - [ ] Jogar de novo com a energia nova e ver se o meio do jogo não ficou fácil demais
+  - [x] Jogado com a energia nova: começo aprovado. Ficou um pouco rápido, mas é porque ainda há pouco conteúdo; rever o ritmo quando entrar coisa nova
 - [ ] Exportar para Mac e Windows e mandar para os amigos
 
 ### Depois do 1.0
@@ -150,6 +150,7 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 - [ ] Ataque pesado gastando energia
 - [ ] Peso no inventário, se o limite de slots não bastar
 - [ ] Recursos raros longe da base, para incentivar exploração
+- [ ] Mais conteúdo para o meio do jogo (depois da casa própria): com pouco a fazer, o ritmo parece rápido demais
 - [ ] Cada região com clima próprio (luz, música, vegetação) para o jogador sentir que entrou em área perigosa
 
 ## Primeiros passos no Godot (rumo à v0.1)
