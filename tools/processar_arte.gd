@@ -35,7 +35,8 @@ func _processar(caminho: String, item: Dictionary):
 		return
 	img.convert(Image.FORMAT_RGBA8)
 	_so_alfa = img.get_pixel(0, 0).a < 0.5
-	_tirar_fundo(img)
+	if not item.get("manter_fundo", false):  # cenário: o céu claro não é fundo
+		_tirar_fundo(img)
 	if item.get("brancos_presos", false):
 		_tirar_brancos_presos(img)
 
@@ -224,4 +225,7 @@ const ITENS = [
 	{"arquivo": "Folha de Sprites Pixel Art para Jogo.png", "destino": "art/predios/fornalha.png", "pixel": 7.5, "regioes": [[770, 690, 176, 236]]},
 	{"arquivo": "Folha de Sprites Pixel Art para Jogo.png", "destino": "art/predios/serraria.png", "pixel": 7.5, "regioes": [[956, 680, 284, 246]]},
 	{"arquivo": "Folha de Sprites Pixel Art para Jogo.png", "destino": "art/predios/carroca.png", "pixel": 7.5, "regioes": [[1250, 690, 262, 236]]},
+	{"arquivo": "Grelha de Ícones Pixel Art de Recursos-1.png", "destino": "art/ui/icones.png", "cols": 8, "linhas": 2, "pixel": 14.0},
+	{"arquivo": "Aldeia Pixelada ao Pôr do Sol-1.png", "destino": "art/ui/fundo_titulo.png", "cols": 1, "linhas": 1, "pixel": 3.4833, "manter_fundo": true},
+	{"arquivo": "Taldo Survival_ Vila ao Entardecer-5.png", "destino": "art/ui/logo.png", "pixel": 3.8125, "regioes": [[348, 632, 976, 292]]},
 ]

@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scenes/ui/title_screen.gd" id="1_title"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="2_settings"]
+[ext_resource type="Texture2D" path="res://art/ui/fundo_titulo.png" id="3_fundo"]
+[ext_resource type="Texture2D" path="res://art/ui/logo.png" id="4_logo"]
 
 [node name="TitleScreen" type="Control"]
 layout_mode = 3
@@ -12,14 +14,26 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_title")
 
-[node name="Fundo" type="ColorRect" parent="."]
+[node name="Fundo" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.17, 0.27, 0.16, 1)
+texture = ExtResource("3_fundo")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Veu" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.25)
 
 [node name="Centro" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -36,17 +50,17 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 12
 
-[node name="Titulo" type="Label" parent="Centro"]
+[node name="Titulo" type="TextureRect" parent="Centro"]
+custom_minimum_size = Vector2(512, 154)
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 64
-text = "Taldo Survival"
-horizontal_alignment = 1
+texture = ExtResource("4_logo")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Subtitulo" type="Label" parent="Centro"]
-modulate = Color(1, 1, 1, 0.8)
 layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
 text = "Comece sem nada. Sobreviva. Suba na vida."
 horizontal_alignment = 1
@@ -86,8 +100,9 @@ text = "Sair"
 
 [node name="InfoLabel" type="Label" parent="Centro/Botoes"]
 unique_name_in_owner = true
-modulate = Color(1, 1, 1, 0.7)
 layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
 

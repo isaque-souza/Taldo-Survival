@@ -12,9 +12,36 @@ extends CanvasLayer
 const AVISO_TEMPO = 2.0
 var _aviso_tween: Tween
 
+const ItemSlot = preload("res://scenes/ui/item_slot.gd")
+# Ícones da folha art/ui/icones.png ao lado de cada linha do painel
+const ICONE_CORACAO = 14
+const ICONE_PAO = 6
+const ICONE_RAIO = 15
+const ICONE_MOEDA = 13
+
 func _ready():
 	aviso_label.modulate.a = 0.0
 	Status.aviso.connect(_mostrar_aviso)
+	_por_icone(vida_bar.get_parent(), ICONE_CORACAO)
+	_por_icone(fome_bar.get_parent(), ICONE_PAO)
+	_por_icone(energia_bar.get_parent(), ICONE_RAIO)
+	# O dinheiro é um Label solto no painel: ganha uma linha própria com a moeda
+	var linha = HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 10)
+	var painel = dinheiro_label.get_parent()
+	painel.add_child(linha)
+	painel.move_child(linha, dinheiro_label.get_index())
+	dinheiro_label.reparent(linha)
+	_por_icone(linha, ICONE_MOEDA)
+
+func _por_icone(linha: Control, indice: int):
+	var ic = TextureRect.new()
+	ic.texture = ItemSlot.icone(indice)
+	ic.custom_minimum_size = ItemSlot.ICONE * 2.0
+	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	linha.add_child(ic)
+	linha.move_child(ic, 0)
 
 # Mostra a mensagem, espera um pouco e some devagar
 func _mostrar_aviso(texto: String):

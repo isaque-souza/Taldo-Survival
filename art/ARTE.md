@@ -187,7 +187,7 @@ Os itens já marcados com "Kenney?" podem sair do pacote; só gere se não achar
 
 ### Ícones do inventário (16×16 cada; pode ser uma folha só)
 
-- [ ] **Folha de ícones** · 8×2 ícones de 16×16 (128×32) · `art/ui/icones.png`
+- [x] **Folha de ícones** · 8×2 ícones de 16×16 (128×32) · `art/ui/icones.png`
   ```
   Folha de ícones de inventário, 8 colunas x 2 linhas, cada ícone 16x16,
   na ordem. Linha 1: tora de madeira, pedra cinza, pedra com minério
@@ -199,14 +199,14 @@ Os itens já marcados com "Kenney?" podem sair do pacote; só gere se não achar
 
 ### Tela inicial
 
-- [ ] **Fundo da tela inicial** · 480×270 · `art/ui/fundo_titulo.png`
+- [x] **Fundo da tela inicial** · 480×270 · `art/ui/fundo_titulo.png`
   ```
   Cena de fundo para a tela inicial: uma vila pequena ao entardecer
   vista de cima, casinhas, uma serraria, floresta à direita e colinas
   ao fundo à esquerda. Espaço livre no centro para o título e os botões.
   Mesmo estilo pixel art, 480x270.
   ```
-- [ ] **Logo "Taldo Survival"** · 256×64 · `art/ui/logo.png`
+- [x] **Logo "Taldo Survival"** · 256×64 · `art/ui/logo.png`
   ```
   Logotipo em pixel art escrito "Taldo Survival", letras grossas de
   madeira com contorno escuro, um machadinho cruzando a letra T.
