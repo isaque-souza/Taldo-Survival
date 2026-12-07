@@ -126,7 +126,7 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 
 ### v1.0 · Lançamento  ← você está aqui
 - [x] Menu inicial, tela de pausa e configurações (tela inicial com continuar/novo jogo; Esc pausa; tela cheia, VSync, volume e lista de controles em `user://config.cfg`)
-- [ ] Arte própria ou pacote de sprites consistente (lista, tamanhos e prompts em `art/ARTE.md`)
+- [x] Arte própria ou pacote de sprites consistente (lista, tamanhos e prompts em `art/ARTE.md`; tudo trocado por sprites, processados por `tools/processar_arte.gd`)
 - [ ] Balanceamento: jogar várias partidas do zero até a primeira empresa
   - [x] Robô, 5 partidas: primeira empresa sempre no dia 10, nenhuma morte em 30 dias; depois dela a renda pula para ~$300/dia e o aluguel fixo deixava de pesar
   - [x] Aluguel sobe $100 a cada cobrança ($100, $200, $300...): casa comprada no dia 20–21 e pronta no 23–26, com a cobrança de $300 chegando logo depois da compra
