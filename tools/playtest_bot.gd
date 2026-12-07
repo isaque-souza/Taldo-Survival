@@ -9,6 +9,9 @@ extends SceneTree
 # Opções por variável de ambiente:
 #   DIAS=15      quantos dias jogar (padrão 15)
 #   ESCALA=20    aceleração do tempo (padrão 20)
+#   SEMENTE=123  repete uma partida exata (sem ela, cada rodada é diferente)
+#
+# Não rode duas cópias ao mesmo tempo: elas dividem o mesmo arquivo de save.
 #
 # O save do jogador é guardado antes e devolvido no fim: o robô não estraga
 # a sua partida.
@@ -78,6 +81,8 @@ func _initialize():
 	Engine.time_scale = float(escala) if escala != "" else 20.0
 	var d = OS.get_environment("DIAS")
 	max_dias = int(d) if d != "" else 15
+	var semente = OS.get_environment("SEMENTE")
+	seed(int(semente) if semente != "" else int(Time.get_unix_time_from_system() * 1000) % 1000000)
 
 	s = root.get_node("Status")
 	await process_frame  # deixa o Status terminar o _ready (que carrega o save)
@@ -592,6 +597,7 @@ func jogar_dia():
 			evento("Funcionário foi embora (sem salário)")
 
 func relatorio():
+	print("semente: ", OS.get_environment("SEMENTE") if OS.get_environment("SEMENTE") != "" else "aleatória")
 	print("===== EVENTOS =====")
 	for l in log_linhas:
 		print(l)

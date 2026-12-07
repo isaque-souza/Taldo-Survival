@@ -7,7 +7,7 @@ Jogo 2D de sobrevivência visto de cima, em Godot 4.7 com GDScript. Plano, vers�
 Godot no Mac: `/Users/isaque/Downloads/Godot.app/Contents/MacOS/Godot`
 
 - Checar erros de script (rápido): `Godot --headless --path . --import 2>&1 | grep -iE "error|parse"`
-- Robô de playtest (joga sozinho e imprime relatório por dia): `DIAS=15 Godot --headless --fixed-fps 60 --path . -s tools/playtest_bot.gd`. Ele guarda e devolve o save do jogador. Mecânica nova de economia: ensine o robô a usá-la e confira o relatório antes de dar por pronta.
+- Robô de playtest (joga sozinho e imprime relatório por dia): `DIAS=15 Godot --headless --fixed-fps 60 --path . -s tools/playtest_bot.gd`. Ele guarda e devolve o save do jogador; por isso **nunca rode duas cópias ao mesmo tempo** (dividem o save). `SEMENTE=n` repete uma partida. Mecânica nova de economia: ensine o robô a usá-la e confira o relatório antes de dar por pronta.
 - Telas e desenhos não dá para ver headless: peça ao usuário para conferir no editor.
 
 ## Arquitetura
