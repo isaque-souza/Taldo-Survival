@@ -19,7 +19,7 @@ Godot no Mac: `/Users/isaque/Downloads/Godot.app/Contents/MacOS/Godot`
 - Objetos interagíveis: grupo `interactables` com `can_interact()` e `interact()`; o player interage com F.
 - Menus: `CanvasLayer` com `process_mode = 3`, pausam a árvore ao abrir, Esc fecha. Copie o padrão de `scenes/ui/craft_menu.*`.
 - Construções do modo B: entrada em `Status.CONSTRUCOES` (id igual ao do conhecimento) + cena em `scenes/world/`.
-- Arte desenhada em código (`_draw()`), sem sprites, exceto o tileset do Kenney em `art/tiles/`. Ícones do inventário em `scenes/ui/item_slot.gd`.
+- Arte: indo de desenho em código (`_draw()`) para sprites; o que já virou sprite está marcado em `art/ARTE.md`. Imagem nova do ChatGPT entra por `tools/processar_arte.gd` (tira fundo e reduz). Personagens em 2×, mundo e chefe em 3× como o tileset do Kenney (`art/tiles/`). Filtro nearest é o padrão do projeto. Ícones do inventário ainda em `scenes/ui/item_slot.gd`.
 
 ## Convenções
 

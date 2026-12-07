@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8nl0y158q4v4"
-path="res://.godot/imported/aventureiro_walk.png-460d83e04c25cac8e3d6a1a681cdccae.ctex"
+uid="uid://docgry1xjht7q"
+path="res://.godot/imported/funcionario.png-97c21201fdba891982f287e466a8de54.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/player/aventureiro_walk.png"
-dest_files=["res://.godot/imported/aventureiro_walk.png-460d83e04c25cac8e3d6a1a681cdccae.ctex"]
+source_file="res://art/player/funcionario.png"
+dest_files=["res://.godot/imported/funcionario.png-97c21201fdba891982f287e466a8de54.ctex"]
 
 [params]
 

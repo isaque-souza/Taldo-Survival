@@ -83,22 +83,28 @@ func levar_golpe(dano: float, direcao: Vector2):
 		Status.matou_slime()
 		queue_free()
 
+# Folha art/mobs/slime.png: parado, se encolhendo, no ar, caindo achatado.
+# Em 2×, como o player.
+const TEX = preload("res://art/mobs/slime.png")
+const QUADRO = Vector2(17, 15)
+const ESCALA = 2.0
+const ENCOLHE_ANTES = 0.15  # segundos antes do pulo em que ele se encolhe
+
+func _quadro() -> int:
+	if _pulando > PULO_DURACAO * 0.3:
+		return 2
+	if _pulando > 0.0:
+		return 3
+	if _descanso < ENCOLHE_ANTES:
+		return 1
+	return 0
+
 func _draw():
-	# Achata parado, estica no pulo
-	var esticado = _pulando > 0.0
-	var largura = 14.0 if esticado else 17.0
-	var altura = 14.0 if esticado else 11.0
-	var subida = -6.0 if esticado else 0.0
-	draw_set_transform(Vector2(0, 2), 0, Vector2(1, 0.4))
-	draw_circle(Vector2.ZERO, 14, Color(0, 0, 0, 0.25))  # sombra
-	draw_set_transform(Vector2(0, -altura + subida), 0, Vector2(largura / altura, 1))
-	var cor = Color.WHITE if _piscar > 0.0 else Color("#5FBF4A")
-	draw_circle(Vector2.ZERO, altura, cor)
-	draw_circle(Vector2(-altura * 0.35, -altura * 0.4), altura * 0.25, Color(1, 1, 1, 0.5))
-	draw_set_transform(Vector2(0, -altura + subida), 0, Vector2.ONE)
-	draw_circle(Vector2(-5, -1), 2.5, Color("#1E2B1A"))
-	draw_circle(Vector2(5, -1), 2.5, Color("#1E2B1A"))
-	draw_set_transform(Vector2.ZERO)
+	var tam = QUADRO * ESCALA
+	# Acertado: pisca branco (modulate acima de 1 clareia)
+	var cor = Color(4, 4, 4) if _piscar > 0.0 else Color.WHITE
+	draw_texture_rect_region(TEX, Rect2(Vector2(-tam.x / 2, -tam.y + 4), tam),
+		Rect2(Vector2(_quadro() * QUADRO.x, 0), QUADRO), cor)
 	if vida < VIDA_MAX:
-		draw_rect(Rect2(-14, -32, 28, 4), Color(0, 0, 0, 0.6))
-		draw_rect(Rect2(-14, -32, 28 * vida / VIDA_MAX, 4), Color("#D9534F"))
+		draw_rect(Rect2(-14, -tam.y - 4, 28, 4), Color(0, 0, 0, 0.6))
+		draw_rect(Rect2(-14, -tam.y - 4, 28 * vida / VIDA_MAX, 4), Color("#D9534F"))

@@ -103,58 +103,51 @@ func levar_golpe(dano: float, _direcao: Vector2):
 		Status.derrotar_raiz()
 		queue_free()
 
+# Sprites em 3×. Chefe: parado e se preparando (raízes no ar, olhos fortes).
+# Raiz do ataque: rachadura, metade, inteira.
+const TEX = preload("res://art/mobs/raiz_antiga.png")
+const QUADRO = Vector2(55, 46)
+const TEX_RAIZ = preload("res://art/mobs/raiz_ataque.png")
+const QUADRO_RAIZ = Vector2(21, 27)
+const ESCALA = 3.0
+const RAIZ_SUBINDO = 0.12  # segundos de cada quadro da raiz saindo do chão
+
 func _draw():
 	# Raízes no chão (desenhadas em coordenadas locais)
+	var tam_raiz = QUADRO_RAIZ * ESCALA
 	for r in _raizes:
 		var p = to_local(r.pos)
+		var quadro := -1
 		if r.t > 0.0:
 			var progresso = 1.0 - r.t / RAIZ_AVISO
 			draw_circle(p, RAIZ_RAIO, Color(0.35, 0.2, 0.08, 0.25))
 			draw_arc(p, RAIZ_RAIO * progresso, 0, TAU, 24, Color("#C0392B"), 2.0)
+			if progresso > 0.5:
+				quadro = 0  # o chão começa a rachar
 		else:
-			for i in 5:
-				var ang = i * TAU / 5.0 + 0.3
-				var base = p + Vector2.RIGHT.rotated(ang) * 14
-				draw_colored_polygon(PackedVector2Array([
-					base + Vector2(-5, 0), base + Vector2(5, 0), base + Vector2(0, -26),
-				]), Color("#5A3A1E"))
+			quadro = mini(1 + int(r.saiu / RAIZ_SUBINDO), 2)
+		if quadro >= 0:
+			draw_texture_rect_region(TEX_RAIZ, Rect2(p - Vector2(tam_raiz.x / 2, tam_raiz.y - 12), tam_raiz),
+				Rect2(Vector2(quadro * QUADRO_RAIZ.x, 0), QUADRO_RAIZ))
 
 	# Aviso da varrida
 	if _varrida_aviso > 0.0:
 		var a = 0.15 + 0.25 * (1.0 - _varrida_aviso / VARRIDA_AVISO)
 		draw_circle(Vector2.ZERO, VARRIDA_ALCANCE, Color(0.8, 0.2, 0.1, a))
 
-	# Raízes grossas fechando a passagem
-	var tronco = Color.WHITE if _piscar > 0.0 else Color("#5A3A1E")
-	var claro = Color.WHITE if _piscar > 0.0 else Color("#7A5230")
-	for i in 5:
-		var y = -60 + i * 30
-		var balanco = sin(_balanco * 1.5 + i) * 3.0
-		draw_line(Vector2(-34, y), Vector2(34 + balanco, y + 8), tronco, 12.0)
-
-	# Tronco
-	draw_set_transform(Vector2(0, 4), 0, Vector2(1, 0.4))
-	draw_circle(Vector2.ZERO, 46, Color(0, 0, 0, 0.3))
-	draw_set_transform(Vector2.ZERO)
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(-32, 6), Vector2(-24, -60), Vector2(-10, -84), Vector2(12, -86),
-		Vector2(26, -62), Vector2(34, 6),
-	]), tronco)
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(-18, -10), Vector2(-14, -58), Vector2(-4, -76), Vector2(2, -60), Vector2(-4, -12),
-	]), claro)
-	# Olhos: acesos quando está lutando
-	var olho = Color("#F2C14E") if _lutando else Color("#2B1A0C")
-	draw_circle(Vector2(-10, -50), 5, olho)
-	draw_circle(Vector2(12, -50), 5, olho)
-	# Folhas no topo
-	draw_circle(Vector2(-14, -88), 16, Color("#3F6B2A"))
-	draw_circle(Vector2(10, -94), 18, Color("#4C7F33"))
+	# Corpo: se preparando quando vai varrer ou tem raiz para sair
+	var preparando = _varrida_aviso > 0.0 or _raizes.any(func(r): return r.t > 0.0)
+	var tam = QUADRO * ESCALA
+	var cor = Color(4, 4, 4) if _piscar > 0.0 else Color.WHITE
+	var balanco = sin(_balanco * 1.5) * 1.5 if _lutando else 0.0
+	draw_texture_rect_region(TEX, Rect2(Vector2(-tam.x / 2 + balanco, -tam.y + 14), tam),
+		Rect2(Vector2((1 if preparando else 0) * QUADRO.x, 0), QUADRO), cor)
 
 	# Nome e barra de vida
 	if _lutando or vida < VIDA_MAX:
+		var topo = -tam.y + 4
 		var fonte = ThemeDB.fallback_font
-		draw_string_outline(fonte, Vector2(-44, -128), "Raiz Antiga", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 4, Color.BLACK)
-		draw_string(fonte, Vector2(-44, -128), "Raiz Antiga", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
-		draw_rect(Rect2(-60, -122, 120, 8), Color(0, 0, 0, 0.6))
-		draw_rect(Rect2(-60, -122, 120 * vida / VIDA_MAX, 8), Color("#D9534F"))
+		draw_string_outline(fonte, Vector2(-44, topo - 14), "Raiz Antiga", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 4, Color.BLACK)
+		draw_string(fonte, Vector2(-44, topo - 14), "Raiz Antiga", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
+		draw_rect(Rect2(-60, topo - 8, 120, 8), Color(0, 0, 0, 0.6))
+		draw_rect(Rect2(-60, topo - 8, 120 * vida / VIDA_MAX, 8), Color("#D9534F"))

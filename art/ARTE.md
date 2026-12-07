@@ -6,6 +6,16 @@ Regra de tamanho: o jogo amplia tudo **3×**. Um tile de 16×16 vira 48×48 na t
 
 Quando um arquivo ficar pronto, salve com o nome indicado na pasta indicada e marque aqui. O Claude Code troca o desenho em código pelo sprite.
 
+### Como a arte entra no jogo
+
+A imagem do ChatGPT vai inteira para `tools/processar_arte.gd`, que tira o fundo (branco ou xadrez pintado), corta os quadros e reduz para os pixels de verdade. Cada imagem tem uma linha na lista `ITENS` no fim do arquivo:
+
+```
+ORIGEM=~/Downloads Godot --headless --path . -s tools/processar_arte.gd
+```
+
+Escala na tela: **personagens (player, funcionário, slime) em 2×**, para o player ter mais ou menos a altura de um tile; **mundo, prédios e chefe em 3×**, como os tiles.
+
 ## 1. Pegar pronto (Kenney, licença CC0: pode usar e modificar à vontade)
 
 Baixe em kenney.nl/assets. Use só pacotes do **mesmo estilo 16×16 "Tiny"**. Confira o conteúdo do pacote antes; se o item não estiver lá, ele passa para a lista de criar.
@@ -49,38 +59,38 @@ Os itens já marcados com "Kenney?" podem sair do pacote; só gere se não achar
 
 ### Personagens e criaturas
 
-- [ ] **Player andando** · folha 4×4 de 16×16 (64×64) · `art/player/player_walk.png`
+- [x] **Player andando** · folha 4×4 de 16×16 (64×64) · `art/player/player_walk.png`
   ```
   Folha de animação 4x4 de um aventureiro jovem e simples, roupa de
   trabalhador (camisa de pano, calça marrom, botas). Cada quadro 16x16.
   Linha 1: andando para baixo (4 quadros). Linha 2: para cima.
   Linha 3: para a esquerda. Linha 4: para a direita. Sem arma na mão.
   ```
-- [ ] **Player atacando e esquivando** · folha 4×4 de 16×16 · `art/player/player_acoes.png` (Kenney? só se o personagem bater com o player)
+- [x] **Player atacando e esquivando** · folha 4×4 de 16×16 · `art/player/player_acoes.png` (Kenney? só se o personagem bater com o player)
   ```
   Mesmo personagem da imagem anexa. Folha 4x4, cada quadro 16x16.
   Linhas 1 e 2: golpe de espada curto para baixo e para cima (4 quadros cada).
   Linha 3: golpe para a esquerda. Linha 4: rolamento rápido de esquiva
   para o lado (4 quadros).
   ```
-- [ ] **Funcionário da serraria** · 16×16, 2 quadros lado a lado (32×16) · `art/player/funcionario.png` (Kenney?)
+- [x] **Funcionário da serraria** · 16×16, 2 quadros lado a lado (32×16) · `art/player/funcionario.png` (Kenney?)
   ```
   Trabalhador de serraria de avental de couro e camisa azul, segurando
   uma tábua. 2 quadros de animação parado (respirando), lado a lado.
   ```
-- [ ] **Slime** · folha 4×1 de 16×16 (64×16) · `art/mobs/slime.png` (Kenney?)
+- [x] **Slime** · folha 4×1 de 16×16 (64×16) · `art/mobs/slime.png` (Kenney?)
   ```
   Slime verde gelatinoso, fofo, com dois olhinhos e brilho branco.
   4 quadros: parado, se encolhendo, no ar esticado, caindo achatado.
   ```
-- [ ] **Raiz Antiga (chefe)** · 64×64, 2 quadros (128×64) · `art/mobs/raiz_antiga.png`
+- [x] **Raiz Antiga (chefe)** · 64×64, 2 quadros (128×64) · `art/mobs/raiz_antiga.png`
   ```
   Chefe: um toco de árvore antigo e enorme com raízes grossas
   saindo do chão, casca escura, musgo, dois olhos brilhando em âmbar
   numa fenda do tronco. Ocupa 64x64. 2 quadros: parado e
   se preparando para atacar (raízes levantadas, olhos mais fortes).
   ```
-- [ ] **Raiz saindo do chão (ataque do chefe)** · 3 quadros de 16×32 (48×32) · `art/mobs/raiz_ataque.png`
+- [x] **Raiz saindo do chão (ataque do chefe)** · 3 quadros de 16×32 (48×32) · `art/mobs/raiz_ataque.png`
   ```
   Raiz pontuda de madeira escura rompendo o chão de terra.
   3 quadros: rachadura no chão, raiz saindo pela metade, raiz inteira.
@@ -88,11 +98,11 @@ Os itens já marcados com "Kenney?" podem sair do pacote; só gere se não achar
 
 ### Mundo e recursos
 
-- [ ] **Árvore** (Kenney? Tiny Town tem) · 32×32 · `art/mundo/arvore.png`
+- [x] **Árvore** (Kenney? Tiny Town tem) · 32×32 · `art/mundo/arvore.png`
   ```
   Árvore de copa redonda verde e tronco curto, 32x32.
   ```
-- [ ] **Toco de árvore** (quando é cortada) · 16×16 · `art/mundo/toco.png`
+- [x] **Toco de árvore** (quando é cortada) · 16×16 · `art/mundo/toco.png`
   ```
   Toco de árvore cortado, com anéis visíveis no topo e serragem em volta.
   ```

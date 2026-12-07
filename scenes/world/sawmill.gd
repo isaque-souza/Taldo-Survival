@@ -6,6 +6,9 @@ extends StaticBody2D
 
 @onready var menu = $SawmillMenu
 
+const TEX_FUNCIONARIO = preload("res://art/player/funcionario.png")
+const QUADRO_FUNCIONARIO = Vector2(17, 22)
+
 func _ready():
 	add_to_group("interactables")
 
@@ -50,7 +53,9 @@ func _draw():
 		draw_circle(p, 5, Color("#C9A26B"))
 		draw_arc(p, 2.5, 0, TAU, 10, Color("#8A6238"), 1.0)
 
-	# Funcionário: um bonequinho atrás da bancada
+	# Funcionário: em pé ao lado da bancada, respirando (2 quadros)
 	if Status.funcionario:
-		draw_circle(Vector2(22, -40), 5, Color("#E8C39E"))
-		draw_rect(Rect2(17, -35, 10, 14), Color("#3E6A9E"))
+		var tam = QUADRO_FUNCIONARIO * 2.0  # 2×, como o player
+		var quadro = int(Time.get_ticks_msec() / 600) % 2
+		draw_texture_rect_region(TEX_FUNCIONARIO, Rect2(Vector2(30 - tam.x / 2, 2 - tam.y), tam),
+			Rect2(Vector2(quadro * QUADRO_FUNCIONARIO.x, 0), QUADRO_FUNCIONARIO))

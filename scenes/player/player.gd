@@ -16,6 +16,17 @@ const ESQUIVA_ENERGIA = 6.0
 const INVULNERAVEL_AO_APANHAR = 0.8
 const EMPURRAO = 420.0  # knockback ao levar dano
 
+# Sprites (art/player). Folhas 4×4: andar = baixo, cima, esquerda, direita;
+# ações = golpe para baixo, para cima, para a esquerda (direita é espelhada)
+# e rolamento. Desenhadas em 2× (não 3× como os tiles) para o player ter
+# mais ou menos a altura de um tile.
+const TEX_ANDAR = preload("res://art/player/player_walk.png")
+const TEX_ACOES = preload("res://art/player/player_acoes.png")
+const QUADRO_ANDAR = Vector2i(17, 22)
+const QUADRO_ACOES = Vector2i(25, 25)
+const ANIM_ATAQUE = 0.28  # o golpe desenhado dura mais que o acerto, para dar para ver
+const PE = 16.0  # base da colisão: onde ficam os pés do desenho
+
 var olhando := Vector2.DOWN  # última direção andada: o ataque sai para cá
 var _ataque_espera := 0.0
 var _golpe := 0.0
@@ -24,9 +35,76 @@ var _esquiva_espera := 0.0
 var _esquiva_dir := Vector2.ZERO
 var _invulneravel := 0.0
 var _empurrao := Vector2.ZERO
+var _anim_ataque := 0.0
+var _anim_reiniciar := false  # golpe/esquiva novo: começa a animação do quadro 0
 
 func _ready():
 	add_to_group("player")
+	_montar_animacoes()
+
+func _montar_animacoes():
+	var sf = SpriteFrames.new()
+	sf.remove_animation("default")
+	var andar = ["walk_down", "walk_up", "walk_left", "walk_right"]
+	for i in 4:
+		_adicionar(sf, andar[i], TEX_ANDAR, QUADRO_ANDAR, i, 8.0, true)
+	_adicionar(sf, "golpe_baixo", TEX_ACOES, QUADRO_ACOES, 0, 4 / ANIM_ATAQUE, false)
+	_adicionar(sf, "golpe_cima", TEX_ACOES, QUADRO_ACOES, 1, 4 / ANIM_ATAQUE, false)
+	_adicionar(sf, "golpe_lado", TEX_ACOES, QUADRO_ACOES, 2, 4 / ANIM_ATAQUE, false)
+	_adicionar(sf, "rolar", TEX_ACOES, QUADRO_ACOES, 3, 4 / ESQUIVA_DURACAO, false)
+	sprite.sprite_frames = sf
+	sprite.play("walk_down")
+	sprite.stop()
+
+func _adicionar(sf: SpriteFrames, nome: String, tex: Texture2D, quadro: Vector2i, linha: int, fps: float, repete: bool):
+	sf.add_animation(nome)
+	sf.set_animation_speed(nome, fps)
+	sf.set_animation_loop(nome, repete)
+	for c in 4:
+		var atlas = AtlasTexture.new()
+		atlas.atlas = tex
+		atlas.region = Rect2(Vector2(c * quadro.x, linha * quadro.y), quadro)
+		sf.add_frame(nome, atlas)
+
+# Escolhe a animação: esquiva > golpe > andar
+func _animar(direction: Vector2):
+	var nome: String
+	var espelhar = false
+	if _esquiva > 0.0:
+		nome = "rolar"
+		espelhar = _esquiva_dir.x > 0.0  # o desenho rola para a esquerda
+	elif _anim_ataque > 0.0:
+		if abs(olhando.x) > abs(olhando.y):
+			nome = "golpe_lado"
+			espelhar = olhando.x > 0.0
+		else:
+			nome = "golpe_baixo" if olhando.y > 0.0 else "golpe_cima"
+	elif direction.y > 0:
+		nome = "walk_down"
+	elif direction.y < 0:
+		nome = "walk_up"
+	elif direction.x < 0:
+		nome = "walk_left"
+	elif direction.x > 0:
+		nome = "walk_right"
+	else:
+		sprite.stop()
+		sprite.frame = 0
+		if not sprite.animation.begins_with("walk"):
+			sprite.animation = "walk_down"
+		_alinhar_pes(QUADRO_ANDAR)
+		return
+
+	if _anim_reiniciar:
+		_anim_reiniciar = false
+		sprite.stop()
+	sprite.flip_h = espelhar
+	sprite.play(nome)
+	_alinhar_pes(QUADRO_ANDAR if nome.begins_with("walk") else QUADRO_ACOES)
+
+# Quadros de tamanhos diferentes: põe a base do desenho sempre no mesmo lugar
+func _alinhar_pes(quadro: Vector2i):
+	sprite.offset = Vector2(0, PE / sprite.scale.y - quadro.y / 2.0)
 
 func _physics_process(delta):
 	var direction = Input.get_vector(
@@ -38,18 +116,7 @@ func _physics_process(delta):
 	if direction != Vector2.ZERO:
 		olhando = direction.normalized()
 	_atualizar_timers(delta)
-	
-	if direction.y > 0:
-		sprite.play("walk_down")
-	elif direction.y < 0:
-		sprite.play("walk_up")
-	elif direction.x < 0:
-		sprite.play("walk_left")
-	elif direction.x > 0:
-		sprite.play("walk_right")
-	else:
-		sprite.stop()
-		sprite.frame = 0
+	_animar(direction)
 
 	var velocidade = speed * (Status.VELOCIDADE_CARROCA if Status.montado else 1.0)
 	velocity = direction * velocidade + _empurrao
@@ -73,6 +140,7 @@ func _physics_process(delta):
 func _atualizar_timers(delta):
 	_ataque_espera = max(_ataque_espera - delta, 0.0)
 	_golpe = max(_golpe - delta, 0.0)
+	_anim_ataque = max(_anim_ataque - delta, 0.0)
 	_esquiva = max(_esquiva - delta, 0.0)
 	_esquiva_espera = max(_esquiva_espera - delta, 0.0)
 	_invulneravel = max(_invulneravel - delta, 0.0)
@@ -91,6 +159,8 @@ func atacar():
 		return
 	_ataque_espera = ATAQUE_ESPERA
 	_golpe = ATAQUE_DESENHO
+	_anim_ataque = ANIM_ATAQUE
+	_anim_reiniciar = true
 	var dano = Status.DANO_ESPADA if Status.tem_ferramenta("espada_pedra") else Status.DANO_SOCO
 	for inimigo in get_tree().get_nodes_in_group("inimigos"):
 		var para = inimigo.global_position - global_position
@@ -110,6 +180,7 @@ func esquivar(direcao: Vector2):
 		return
 	_esquiva_dir = direcao.normalized() if direcao != Vector2.ZERO else olhando
 	_esquiva = ESQUIVA_DURACAO
+	_anim_reiniciar = true
 	_esquiva_espera = ESQUIVA_ESPERA
 
 # Chamado pelos inimigos. origem = de onde veio o golpe (para o empurrão)
