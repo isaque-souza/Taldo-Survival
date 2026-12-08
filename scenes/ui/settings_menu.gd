@@ -13,6 +13,7 @@ const CONTROLES = [
 	["move_right", "Andar para a direita"],
 	["interact", "Interagir / coletar"],
 	["inventory", "Inventário"],
+	["empresas", "Minhas empresas"],
 	["build", "Modo construção"],
 	["atacar", "Atacar"],
 	["esquivar", "Esquivar"],

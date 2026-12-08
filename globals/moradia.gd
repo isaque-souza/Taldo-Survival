@@ -19,6 +19,24 @@ const CASA_PRECO = 3000
 # Em casa você dorme melhor: a noite custa menos fome
 const FOME_AO_DORMIR_EM_CASA = 10.0
 
+# Melhorias da casa, compradas na imobiliária depois que ela fica pronta
+const MELHORIAS_CASA = {
+	"bau": {
+		"nome": "Baú", "preco": 400,
+		"descricao": "Construa com B (10 madeiras). Guarda recursos sem limite
+e o que está nele não se perde ao morrer",
+	},
+	"cama_boa": {
+		"nome": "Cama boa", "preco": 1200,
+		"descricao": "Cochilo recupera %d de energia (em vez de %d)
+e a noite custa só %d de fome",
+	},
+}
+# Cama boa: energia é o que mais limita o dia (o robô cochila 2×/dia), então
+# o cochilo rende mais. A noite cai de 10 para 5 de fome.
+const COCHILO_ENERGIA_CAMA_BOA = 50.0
+const FOME_AO_DORMIR_CAMA_BOA = 5.0
+
 # Dia do próximo aluguel, quanto está devendo, há quantas manhãs,
 # se foi despejado, se comprou a casa e se ela já está construída
 var aluguel_dia: int = 1 + ALUGUEL_DIAS
@@ -28,6 +46,10 @@ var dias_atraso: int = 0
 var despejado: bool = false
 var casa_comprada: bool = false
 var casa_construida: bool = false
+# Ids das melhorias da casa já compradas
+var melhorias: Array = []
+# O que está guardado no baú: tipo do recurso -> quantidade (sem limite)
+var bau: Dictionary = {}
 
 func _cobrar_aluguel():
 	if casa_construida:
@@ -79,7 +101,50 @@ func mudar_para_casa():
 
 # Quanto de fome a noite custa, conforme onde você dorme
 func fome_ao_dormir() -> float:
+	if tem_melhoria("cama_boa"):
+		return FOME_AO_DORMIR_CAMA_BOA
 	return FOME_AO_DORMIR_EM_CASA if casa_construida else Status.FOME_AO_DORMIR
+
+func energia_cochilo() -> float:
+	return COCHILO_ENERGIA_CAMA_BOA if tem_melhoria("cama_boa") else Status.COCHILO_ENERGIA
+
+# --- Melhorias da casa ---
+
+func tem_melhoria(id: String) -> bool:
+	return id in melhorias
+
+func descricao_melhoria(id: String) -> String:
+	var d = MELHORIAS_CASA[id].descricao
+	if id == "cama_boa":
+		d = d % [COCHILO_ENERGIA_CAMA_BOA, Status.COCHILO_ENERGIA, FOME_AO_DORMIR_CAMA_BOA]
+	return d
+
+func comprar_melhoria(id: String) -> bool:
+	if not casa_construida or tem_melhoria(id) or not Status.gastar_dinheiro(MELHORIAS_CASA[id].preco):
+		return false
+	melhorias.append(id)
+	return true
+
+# --- Baú ---
+
+# Guarda tudo o que carrega desse recurso. Retorna quanto guardou.
+func guardar(tipo: String) -> int:
+	var qtd = Status.recursos.get(tipo, 0)
+	Status.recursos[tipo] = 0
+	bau[tipo] = bau.get(tipo, 0) + qtd
+	return qtd
+
+# Pega do baú o quanto couber na mochila. Retorna quanto pegou.
+func pegar(tipo: String) -> int:
+	var qtd = Status.adicionar_recurso(tipo, bau.get(tipo, 0))
+	bau[tipo] = bau.get(tipo, 0) - qtd
+	return qtd
+
+func guardar_tudo() -> int:
+	var total = 0
+	for tipo in Status.recursos:
+		total += guardar(tipo)
+	return total
 
 # "Aluguel: $100 no dia 8", para o HUD
 func moradia_texto() -> String:
@@ -104,6 +169,8 @@ func reiniciar():
 	despejado = false
 	casa_comprada = false
 	casa_construida = false
+	melhorias.clear()
+	bau.clear()
 
 func salvar_em(dados: Dictionary):
 	dados.aluguel_dia = aluguel_dia
@@ -113,6 +180,8 @@ func salvar_em(dados: Dictionary):
 	dados.despejado = despejado
 	dados.casa_comprada = casa_comprada
 	dados.casa_construida = casa_construida
+	dados.melhorias_casa = melhorias
+	dados.bau = bau
 
 func carregar_de(dados: Dictionary):
 	# Save de antes do aluguel: o primeiro vence uma semana depois do dia salvo
@@ -123,3 +192,12 @@ func carregar_de(dados: Dictionary):
 	despejado = bool(dados.get("despejado", false))
 	casa_comprada = bool(dados.get("casa_comprada", false))
 	casa_construida = bool(dados.get("casa_construida", false))
+	melhorias.clear()
+	for id in dados.get("melhorias_casa", []):
+		if MELHORIAS_CASA.has(id):
+			melhorias.append(id)
+	bau.clear()
+	var salvo = dados.get("bau", {})
+	for tipo in Status.recursos:
+		if int(salvo.get(tipo, 0)) > 0:
+			bau[tipo] = int(salvo[tipo])

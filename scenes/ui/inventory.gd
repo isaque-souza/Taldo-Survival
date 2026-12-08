@@ -1,8 +1,8 @@
 extends CanvasLayer
 
 # Inventário: E abre e fecha (Esc também fecha). Mostra recursos e
-# ferramentas em slots. Por enquanto sem limite de espaço: os slots
-# vazios são só para dar a cara de inventário.
+# ferramentas em slots. Cada recurso tem limite (Status.LIMITE_CARREGAR);
+# os slots vazios são só para dar a cara de inventário.
 
 const SLOTS_MINIMOS = 12
 const ItemSlot = preload("res://scenes/ui/item_slot.gd")
@@ -56,5 +56,5 @@ func _adicionar(item: String, qtd: int, nome: String):
 	var slot = ItemSlot.new()
 	slot.configurar(item, qtd, nome)
 	if item != "":
-		slot.mouse_entered.connect(func(): nome_label.text = nome + ("  ×%d" % qtd if qtd > 0 else ""))
+		slot.mouse_entered.connect(func(): nome_label.text = nome + ("  ×%d de %d" % [qtd, Status.LIMITE_CARREGAR] if qtd > 0 else ""))
 	grade.add_child(slot)

@@ -31,6 +31,15 @@ func _montar_lista():
 
 	if Moradia.casa_construida:
 		_texto("Você mora na casa própria. Sem aluguel!")
+		itens.add_child(HSeparator.new())
+		_texto("Melhorias da casa")
+		for id in Moradia.MELHORIAS_CASA:
+			var m = Moradia.MELHORIAS_CASA[id]
+			if Moradia.tem_melhoria(id):
+				_texto("✓ %s" % m.nome)
+			else:
+				_botao("%s  ($%d)" % [m.nome, m.preco], comprar_melhoria.bind(id), Status.dinheiro < m.preco)
+			_dica(Moradia.descricao_melhoria(id))
 		return
 
 	# Aluguel
@@ -84,6 +93,14 @@ func comprar():
 		aviso_label.text = "Casa comprada! Agora construa com B"
 	elif Moradia.divida > 0:
 		aviso_label.text = "Pague a dívida do aluguel primeiro"
+	else:
+		aviso_label.text = "Dinheiro insuficiente!"
+	_montar_lista()
+
+func comprar_melhoria(id: String):
+	if Moradia.comprar_melhoria(id):
+		var nome = Moradia.MELHORIAS_CASA[id].nome
+		aviso_label.text = ("Comprou: %s! Construa com B" if id == "bau" else "Comprou: %s!") % nome
 	else:
 		aviso_label.text = "Dinheiro insuficiente!"
 	_montar_lista()

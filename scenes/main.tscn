@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/realty.tscn" id="22_realty"]
 [ext_resource type="Script" path="res://scenes/main.gd" id="23_main"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="24_pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/empresas_painel.tscn" id="25_empresas"]
 
 [sub_resource type="Gradient" id="Gradient_dia_noite"]
 offsets = PackedFloat32Array(0, 0.2083, 0.2708, 0.3333, 0.7083, 0.7708, 0.8333, 1)
@@ -293,5 +294,7 @@ theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 
 [node name="Inventory" parent="." instance=ExtResource("14_inv")]
+
+[node name="EmpresasPainel" parent="." instance=ExtResource("25_empresas")]
 
 [node name="PauseMenu" parent="." instance=ExtResource("24_pause")]

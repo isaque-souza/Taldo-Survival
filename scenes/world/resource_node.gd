@@ -35,6 +35,11 @@ func interact():
 		Status.avisar("Precisa de: " + Status.FERRAMENTAS[ferramenta].nome)
 		return
 
+	if Status.espaco(resource_type) == 0:
+		Status.avisar("Mochila cheia de %s (máx. %d): venda ou guarde" % [
+			Status.nome_recurso(resource_type).to_lower(), Status.LIMITE_CARREGAR])
+		return
+
 	var custo = energy_cost
 	var quantidade = amount
 	if tem and not exige_ferramenta:  # bônus só onde a ferramenta é opcional
@@ -45,7 +50,7 @@ func interact():
 		Status.avisar("Cansado demais para coletar!")
 		return
 
-	Status.adicionar_recurso(resource_type, quantidade)
+	quantidade = Status.adicionar_recurso(resource_type, quantidade)
 	Status.avisar("+%d %s" % [quantidade, Status.nome_recurso(resource_type)])
 	_set_active(false)
 	_respawn()  # sem await: roda em paralelo e a coleta volta na hora

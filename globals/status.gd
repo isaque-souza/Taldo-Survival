@@ -55,7 +55,7 @@ const SAVE_PATH = "user://save.json"
 # Formato do save. Mudou o formato (renomeou ou mudou o sentido de uma chave)?
 # Suba o número e ensine _migrar_save a converter o save antigo. Campo novo
 # não precisa: basta ler com dados.get(chave, padrão).
-const SAVE_VERSAO = 1
+const SAVE_VERSAO = 2
 
 # Dormir: quanto de fome a noite custa
 const FOME_AO_DORMIR = 20.0
@@ -69,6 +69,11 @@ const PRECOS_VENDA = {
 	"barra_ferro": 80,  # fornalha: 2 minérios ($60) + 1 madeira
 	"tabua": 12,  # serraria: 3× a madeira
 }
+
+# Quanto de cada recurso cabe na mochila. O excesso não é coletado: o baú
+# da casa (Moradia) guarda sem limite. 40 cobre a maior receita (casa: 30
+# madeiras) e obriga a voltar para vender ou guardar no meio do dia.
+const LIMITE_CARREGAR = 40
 
 # Nome para mostrar na tela (o id fica sem acento)
 const NOMES_RECURSOS = {
@@ -144,6 +149,13 @@ const CONSTRUCOES = {
 		"nome": "Casa própria",
 		"cena": "res://scenes/world/house.tscn",
 		"custo": {"madeira": 30, "pedra": 20, "barra_ferro": 2},
+		"unica": true,
+	},
+	# Baú: comprado na imobiliária (melhoria da casa), construído com B
+	"bau": {
+		"nome": "Baú",
+		"cena": "res://scenes/world/bau.tscn",
+		"custo": {"madeira": 10},
 		"unica": true,
 	},
 	# Só uma serraria: o estoque, o caixa e o funcionário ficam em Empresas
@@ -330,13 +342,22 @@ func _morrer():
 func recuperar_lapide(lapide: Dictionary):
 	if not lapide in lapides:
 		return
-	for tipo in lapide.recursos:
-		adicionar_recurso(tipo, int(lapide.recursos[tipo]))
+	var sobrou = false
+	for tipo in lapide.recursos.keys():
+		lapide.recursos[tipo] -= adicionar_recurso(tipo, int(lapide.recursos[tipo]))
+		if lapide.recursos[tipo] > 0:
+			sobrou = true
+		else:
+			lapide.recursos.erase(tipo)
 	for id in lapide.ferramentas:
 		if not tem_ferramenta(id):
 			ferramentas.append(id)
-	lapides.erase(lapide)
-	avisar("Itens recuperados da lápide")
+	lapide.ferramentas.clear()
+	if sobrou:
+		avisar("Mochila cheia: o resto continua na lápide")
+	else:
+		lapides.erase(lapide)
+		avisar("Itens recuperados da lápide")
 	lapides_mudaram.emit()
 
 # Depois da morte: acorda na cama no dia seguinte (quem chama é a SleepScreen)
@@ -358,8 +379,15 @@ func gastar_energia(quantidade: float) -> bool:
 	energia -= quantidade
 	return true
 
-func adicionar_recurso(tipo: String, quantidade: int = 1):
-	recursos[tipo] = recursos.get(tipo, 0) + quantidade
+# Quanto ainda cabe na mochila desse recurso
+func espaco(tipo: String) -> int:
+	return maxi(LIMITE_CARREGAR - recursos.get(tipo, 0), 0)
+
+# Põe na mochila até o limite. Retorna quanto coube (o resto fica de fora).
+func adicionar_recurso(tipo: String, quantidade: int = 1) -> int:
+	var coube = mini(quantidade, espaco(tipo))
+	recursos[tipo] = recursos.get(tipo, 0) + coube
+	return coube
 
 # Vende até `quantidade` unidades de um recurso (menos, se não tiver tudo).
 # Retorna quanto ganhou.
@@ -407,7 +435,10 @@ func sabe(id: String) -> bool:
 
 # Construções do modo B: a casa vem da imobiliária, o resto da Escola
 func pode_construir(id: String) -> bool:
-	return Moradia.casa_comprada if id == "casa" else sabe(id)
+	match id:
+		"casa": return Moradia.casa_comprada
+		"bau": return Moradia.tem_melhoria("bau")
+	return sabe(id)
 
 # Tenta comprar um conhecimento. Retorna false se já sabe ou falta dinheiro.
 func aprender(id: String) -> bool:
@@ -441,6 +472,9 @@ func derrotar_raiz():
 func fundir() -> bool:
 	if not tem_recursos(FUNDIR_CUSTO):
 		avisar("Fundir precisa de " + custo_texto(FUNDIR_CUSTO))
+		return false
+	if espaco("barra_ferro") == 0:
+		avisar("Mochila cheia de barras de ferro")
 		return false
 	if not gastar_energia(FUNDIR_ENERGIA):
 		avisar("Cansado demais para fundir!")
@@ -492,7 +526,7 @@ func cochilar():
 	Empresas.trabalhar(hora, fim)
 	hora = fim
 	fome = clamp(fome - FOME_POR_SEGUNDO * segundos, 0.0, 100.0)
-	energia = clamp(energia + COCHILO_ENERGIA, 0.0, 100.0)
+	energia = clamp(energia + Moradia.energia_cochilo(), 0.0, 100.0)
 	if fome > 0.0:
 		vida = min(vida + VIDA_COCHILO, VIDA_MAX)
 
@@ -628,10 +662,15 @@ func _migrar_save(dados: Dictionary) -> Dictionary:
 	var versao = int(dados.get("versao", 1))
 	if versao > SAVE_VERSAO:
 		push_warning("Save de uma versão mais nova do jogo (%d > %d): carregando o que der" % [versao, SAVE_VERSAO])
-	# Exemplo para quando o formato mudar:
-	# if versao < 2:
-	# 	dados["nova_chave"] = converter(dados.get("chave_antiga"))
-	# 	versao = 2
+	# 1 → 2: a serraria tinha chaves soltas; virou uma empresa em "empresas"
+	if versao < 2:
+		dados["empresas"] = {"serraria": {
+			"estoque": dados.get("serraria_estoque", 0),
+			"caixa": dados.get("serraria_caixa", 0),
+			"funcionarios": 1 if dados.get("funcionario", false) else 0,
+			"melhorias": [],
+		}}
+		versao = 2
 	dados.versao = SAVE_VERSAO
 	return dados
 

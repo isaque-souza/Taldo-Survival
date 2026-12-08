@@ -124,7 +124,7 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
 - [x] Casa própria: $3000 na imobiliária + construir com B (30 madeiras, 20 pedras, 2 barras de ferro); a cama vai para ela, o aluguel acaba e a noite custa 10 de fome em vez de 20
 - [ ] Jogar 15 minutos e ver se o aluguel aperta no começo (robô: atrasou uma vez no dia 8; casa comprada no dia 20 e pronta no 24)
 
-### v1.0 · Lançamento  ← você está aqui
+### v1.0 · Lançamento
 - [x] Menu inicial, tela de pausa e configurações (tela inicial com continuar/novo jogo; Esc pausa; tela cheia, VSync, volume e lista de controles em `user://config.cfg`)
 - [x] Arte própria ou pacote de sprites consistente (lista, tamanhos e prompts em `art/ARTE.md`; tudo trocado por sprites, processados por `tools/processar_arte.gd`)
 - [x] Balanceamento: jogar várias partidas do zero até a primeira empresa
@@ -133,6 +133,19 @@ A v0.1 já é o jogo inteiro em miniatura. Cada versão seguinte acrescenta uma 
   - [x] Jogando de verdade: a coleta gastava energia demais. Árvore 8→5, pedra 12→7, veio 15→9, mato 5→3. Robô (semente 1): serraria do dia 11 para o 7, casa comprada do 19 para o 14, 3 cochilos/dia viraram 2
   - [x] Jogado com a energia nova: começo aprovado. Ficou um pouco rápido, mas é porque ainda há pouco conteúdo; rever o ritmo quando entrar coisa nova
 - [ ] Exportar para Mac e Windows e mandar para os amigos
+
+### v1.2 · Melhorar a casa e a serraria  ← você está aqui
+Destino para o dinheiro do meio do jogo (proposta em `PROXIMOS_PASSOS.md`).
+- [x] Técnico: `Status` dividido em `Servicos`, `Moradia` e `Empresas`; save com versão e migração
+- [x] Empresa genérica: catálogo `Empresas.EMPRESAS` (entrada, saída, produção, salário, melhorias em dados); save versão 2
+- [x] Melhorias da serraria: fornecedor de madeira ($500), galpão maior para 2 funcionários ($600), segunda serra ($800)
+  - Com fornecedor, recolher o caixa deixa $20 de troco: zerado, a serraria parava sem poder comprar madeira
+- [x] Mochila com limite de 40 por recurso (o excesso não é coletado)
+- [x] Melhorias da casa, na imobiliária depois da casa pronta: baú ($400, construído com B, guarda sem limite e não perde ao morrer) e cama boa ($1200, cochilo +50 de energia e a noite custa 5 de fome)
+- [x] Painel "Minhas empresas" (tecla Q): caixa, estoque, funcionários, ritmo e melhorias, sem ir até lá
+  - Robô (semente 3, 30 dias): compra tudo entre os dias 19 e 22 ($5.100); serraria estável em ~$580/dia; nunca encheu a mochila. Ainda acumula ~$900/dia no fim: falta destino para depois (v1.3+)
+- [ ] Jogar e conferir: menus da serraria (rola?), imobiliária, baú e painel Q; se o limite de 40 incomoda
+- [ ] Arte: baú (prompt em `art/ARTE.md`; hoje desenhado em código)
 
 ### Depois do 1.0
 - [ ] Montanha, Guardião da Mina e chefe final

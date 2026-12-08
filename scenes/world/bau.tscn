@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/world/bau.gd" id="1_bau"]
+[ext_resource type="PackedScene" path="res://scenes/ui/bau_menu.tscn" id="2_menu"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bau"]
+size = Vector2(40, 14)
+
+[node name="Bau" type="StaticBody2D"]
+script = ExtResource("1_bau")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -7)
+shape = SubResource("RectangleShape2D_bau")
+
+[node name="BauMenu" parent="." instance=ExtResource("2_menu")]

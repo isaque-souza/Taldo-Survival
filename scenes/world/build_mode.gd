@@ -113,7 +113,7 @@ func _checar_lugar() -> String:
 	if info.get("unica", false):
 		for c in Status.construcoes:
 			if c.id == id:
-				return "Você já tem uma " + info.nome.to_lower()
+				return "Já construído: " + info.nome
 	if not Status.tem_recursos(info.custo):
 		return "Faltam recursos: precisa de " + Status.custo_texto(info.custo)
 

@@ -184,6 +184,11 @@ Os itens já marcados com "Kenney?" podem sair do pacote; só gere se não achar
   ```
   Carroça de madeira de duas rodas puxada à mão, vista de lado-cima, vazia.
   ```
+- [ ] **Baú** · 16×16 · `art/predios/bau.png` (hoje desenhado em código em `scenes/world/bau.gd`)
+  ```
+  Baú de madeira fechado, tampa arredondada, duas cintas de ferro e
+  fechadura de ferro na frente.
+  ```
 
 ### Ícones do inventário (16×16 cada; pode ser uma folha só)
 

@@ -34,7 +34,7 @@ extends SceneTree
 
 const VELOCIDADE = 200.0
 const RESERVA_COMIDA = 20  # dinheiro que ele não gasta em conhecimento
-const OBJETIVOS = ["mesa_trabalho", "build_mesa", "machado_pedra", "craft_machado", "picareta", "craft_picareta", "espada_pedra", "craft_espada", "raiz", "foice", "craft_foice", "carroca", "craft_carroca", "fornalha", "build_fornalha", "serraria", "build_serraria", "contratar", "comprar_casa", "build_casa", "juntar_dinheiro"]
+const OBJETIVOS = ["mesa_trabalho", "build_mesa", "machado_pedra", "craft_machado", "picareta", "craft_picareta", "espada_pedra", "craft_espada", "raiz", "foice", "craft_foice", "carroca", "craft_carroca", "fornalha", "build_fornalha", "serraria", "build_serraria", "contratar", "comprar_casa", "build_casa", "fornecedor", "galpao", "contratar2", "segunda_serra", "bau", "build_bau", "cama_boa", "juntar_dinheiro"]
 
 var s  # Status (autoload)
 var sv  # Servicos (autoload)
@@ -78,6 +78,8 @@ var cochilos_dia: int = 0
 var servicos_dia: int = 0  # dinheiro ganho com serviços no dia
 var serraria_dia: int = 0  # caixa da serraria recolhido no dia
 var salarios: int = 0
+var gasto_melhorias: int = 0
+var mochila_cheia: int = 0  # vezes que parou de coletar por falta de espaço
 
 func _initialize():
 	var escala = OS.get_environment("ESCALA")
@@ -227,6 +229,7 @@ func reserva() -> Dictionary:
 		"build_fornalha": return s.CONSTRUCOES.fornalha.custo
 		"build_serraria": return s.CONSTRUCOES.serraria.custo
 		"build_casa": return s.CONSTRUCOES.casa.custo
+		"build_bau": return s.CONSTRUCOES.bau.custo
 	return {}
 
 func tentar_objetivo():
@@ -253,12 +256,17 @@ func tentar_objetivo():
 				if serraria:
 					avancar("construiu serraria")
 		"contratar":
-			if s.dinheiro >= em.SALARIO_FUNCIONARIO * 2 + RESERVA_COMIDA:
+			await contratar("contratou funcionário")
+		"contratar2":
+			await contratar("contratou o segundo funcionário")
+		"fornecedor", "galpao", "segunda_serra":
+			var preco = em.info("serraria").melhorias[alvo()].preco
+			if s.dinheiro >= preco + reserva_dinheiro():
 				await andar(perto_de(serraria))
-				serraria.get_node("SawmillMenu").contratar()
-				if em.funcionario:
-					salarios += em.SALARIO_FUNCIONARIO
-					avancar("contratou funcionário")
+				serraria.get_node("SawmillMenu").comprar_melhoria(alvo())
+				if em.tem_melhoria("serraria", alvo()):
+					gasto_melhorias += preco
+					avancar("comprou " + alvo())
 		"comprar_casa":
 			if s.dinheiro >= mo.CASA_PRECO + mo.aluguel_valor + RESERVA_COMIDA and mo.divida == 0:
 				await andar(perto_de(imobiliaria_menu.get_parent()))
@@ -269,6 +277,18 @@ func tentar_objetivo():
 			if s.tem_recursos(s.CONSTRUCOES.casa.custo):
 				if await construir("casa", Vector2(72, 720)):
 					avancar("construiu a casa")
+		"bau", "cama_boa":
+			var preco = mo.MELHORIAS_CASA[alvo()].preco
+			if s.dinheiro >= preco + reserva_dinheiro():
+				await andar(perto_de(imobiliaria_menu.get_parent()))
+				imobiliaria_menu.comprar_melhoria(alvo())
+				if mo.tem_melhoria(alvo()):
+					gasto_melhorias += preco
+					avancar("comprou " + alvo())
+		"build_bau":
+			if s.tem_recursos(s.CONSTRUCOES.bau.custo):
+				if await construir("bau", Vector2(200, 720)):
+					avancar("construiu o baú")
 		"raiz":
 			await lutar_raiz()
 		"craft_machado", "craft_picareta", "craft_foice", "craft_carroca", "craft_espada":
@@ -279,6 +299,21 @@ func tentar_objetivo():
 				mesa.get_node("CraftMenu").fabricar(id)
 				if s.tem_ferramenta(id):
 					avancar("fabricou " + id)
+
+# Melhoria só com o que sobra além de comida, 2 dias de salário e o próximo aluguel
+func reserva_dinheiro() -> int:
+	return RESERVA_COMIDA + em.salarios("serraria") * 2 + (0 if mo.casa_construida else mo.aluguel_valor)
+
+func contratar(marco: String):
+	var est = em.estado("serraria")
+	var salario = em.info("serraria").salario
+	if s.dinheiro >= salario * (est.funcionarios + 2) + RESERVA_COMIDA:
+		var antes = est.funcionarios
+		await andar(perto_de(serraria))
+		serraria.get_node("SawmillMenu").contratar()
+		if est.funcionarios > antes:
+			salarios += salario
+			avancar(marco)
 
 func construir(id: String, pos: Vector2):
 	await andar(pos + Vector2(0, -60))
@@ -350,7 +385,7 @@ func custo_energia(n) -> float:
 	return n.energy_cost * n.BONUS_ENERGIA if com_bonus(n) else n.energy_cost
 
 func pode_coletar(n) -> bool:
-	return n.available and not (n.exige_ferramenta and not s.tem_ferramenta(n.ferramenta))
+	return n.available and s.espaco(n.resource_type) > 0 		and not (n.exige_ferramenta and not s.tem_ferramenta(n.ferramenta))
 
 # Prioridade: o que a reserva precisa; senão o que rende mais dinheiro por energia
 func escolher_no():
@@ -497,12 +532,12 @@ func fundir():
 
 # Com funcionário: madeira vai para o estoque; recolhe o caixa
 func cuidar_serraria():
-	if serraria == null or not em.funcionario:
+	if serraria == null or em.estado("serraria").funcionarios == 0:
 		return
 	await andar(perto_de(serraria))
 	if reserva().get("madeira", 0) == 0:
-		em.depositar_madeira()
-	var caixa = em.recolher_caixa()
+		em.depositar("serraria")
+	var caixa = em.recolher_caixa("serraria")
 	serraria_dia += caixa
 	ganho_dia += caixa
 
@@ -557,6 +592,10 @@ func jogar_dia():
 		await capinar()
 		await entregar_pacotes()
 		var n = escolher_no()
+		if n == null and s.recursos.values().any(func(q): return q >= s.LIMITE_CARREGAR):
+			mochila_cheia += 1
+			await vender_sobras()  # mochila cheia: vende o que não está reservado
+			n = escolher_no()
 		if n == null:
 			esperas += 5.0
 			await esperar(5.0)
@@ -588,18 +627,19 @@ func jogar_dia():
 		"dia": dia, "dinheiro": s.dinheiro, "fome_min": fome_min_dia, "ganho": ganho_dia,
 		"comida": gasto_comida_dia, "cochilos": cochilos_dia, "espera": esperas - esperas_antes,
 		"objetivo": alvo(), "servicos": servicos_dia, "serraria": serraria_dia,
-		"estoque": em.serraria_estoque,
+		"estoque": em.estado("serraria").estoque,
 	})
 	if not s.morto and s.dia == dia:
-		var tinha = em.funcionario
+		var tinha = em.estado("serraria").funcionarios
+		var a_pagar = em.salarios("serraria")
 		await usar_cama()
 		if mo.despejado and s.dia == dia:
 			evento("Despejado: sem cama, espera desmaiar")
 			while s.dia == dia:
 				await esperar(5.0)
-		if tinha and em.funcionario:
-			salarios += em.SALARIO_FUNCIONARIO
-		elif tinha:
+		if tinha > 0 and em.estado("serraria").funcionarios == tinha:
+			salarios += a_pagar
+		elif tinha > 0:
 			evento("Funcionário foi embora (sem salário)")
 
 func relatorio():
@@ -619,5 +659,7 @@ func relatorio():
 	print("coletas: ", coletas, "  dia final: ", s.dia)
 	print("Raiz Antiga: %s em %d tentativa(s)" % ["derrotada" if s.raiz_derrotada else "viva", tentativas_raiz])
 	print("moradia: %s, dívida $%d" % [mo.moradia_texto(), mo.divida])
-	print("serraria: salários pagos $%d, funcionário %s" % [salarios, "contratado" if em.funcionario else "não"])
+	var est = em.estado("serraria")
+	print("serraria: salários pagos $%d, funcionários %d, melhorias %s ($%d)" % [salarios, est.funcionarios, est.melhorias, gasto_melhorias])
+	print("casa: melhorias %s, baú %s; mochila cheia %d vezes" % [mo.melhorias, mo.bau, mochila_cheia])
 	print("combate: mortes %d, vezes que apanhou %d, slimes derrotados %d" % [mortes, golpes_levados, slimes_mortos])
