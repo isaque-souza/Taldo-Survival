@@ -61,8 +61,8 @@ func _montar_lista():
 			var por_hora = Empresas.producao_por_hora(id)
 			# 9 horas de trabalho por dia, vendendo cada unidade pelo preço da loja
 			var por_dia = por_hora * (Empresas.HORA_SAIDA - Empresas.HORA_ENTRADA) / 60.0
-			_texto("Hoje: %d %s  ·  Ritmo: %s por hora" % [est.feitos_hoje, saida, str(por_hora)])
-			_dica("Dia cheio: ~%d %s = $%d no caixa, antes dos salários" % [por_dia, saida, por_dia * Status.PRECOS_VENDA[e.saida]])
+			_texto("Hoje: %d %s  ·  Ritmo: %s por hora" % [est.feitos_hoje, _plural(saida, est.feitos_hoje), _num(por_hora)])
+			_dica("Dia cheio: ~%d %s = $%d no caixa, antes dos salários" % [por_dia, _plural(saida, int(por_dia)), por_dia * Status.PRECOS_VENDA[e.saida]])
 			if est.estoque == 0 and not Empresas.compra_entrada(id):
 				_dica("Sem estoque: os funcionários estão parados")
 		var compradas = []
@@ -73,6 +73,18 @@ func _montar_lista():
 	if not alguma:
 		_texto("Você ainda não tem empresa.")
 		_dica("Compre a licença de serraria na Escola de Ofícios e construa com B.")
+
+# "8" em vez de "8.0"; meio-termo como 2.5 continua com a casa decimal
+func _num(x: float) -> String:
+	return str(int(x)) if is_equal_approx(x, roundf(x)) else "%.1f" % x
+
+# Plural só da primeira palavra: "tábua" → "tábuas", "barra de ferro" → "barras de ferro"
+func _plural(nome: String, n: int) -> String:
+	if n == 1:
+		return nome
+	var partes = nome.split(" ", true, 1)
+	partes[0] += "s"
+	return " ".join(partes)
 
 func _texto(t: String, tamanho: int = 18):
 	var label = Label.new()

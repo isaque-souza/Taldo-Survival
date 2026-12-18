@@ -144,7 +144,9 @@ Destino para o dinheiro do meio do jogo (proposta em `PROXIMOS_PASSOS.md`).
 - [x] Melhorias da casa, na imobiliária depois da casa pronta: baú ($400, construído com B, guarda sem limite e não perde ao morrer) e cama boa ($1200, cochilo +50 de energia e a noite custa 5 de fome)
 - [x] Painel "Minhas empresas" (tecla Q): caixa, estoque, funcionários, ritmo e melhorias, sem ir até lá
   - Robô (semente 3, 30 dias): compra tudo entre os dias 19 e 22 ($5.100); serraria estável em ~$580/dia; nunca encheu a mochila. Ainda acumula ~$900/dia no fim: falta destino para depois (v1.3+)
-- [ ] Jogar e conferir: menus da serraria (rola?), imobiliária, baú e painel Q; se o limite de 40 incomoda
+- [x] Jogar e conferir: menus da serraria (rola?), imobiliária, baú e painel Q
+  - Conferido com prints do jogo aberto (rolagem com a roda do mouse funciona) e robô por 25 dias (semente 7) sem erro; corrigidos "8.0 por hora" e plurais no painel
+  - Ainda em aberto: se o limite de 40 incomoda (o robô nunca encheu a mochila)
 - [ ] Arte: baú (prompt em `art/ARTE.md`; hoje desenhado em código)
 
 ### Depois do 1.0

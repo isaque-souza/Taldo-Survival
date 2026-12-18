@@ -54,7 +54,7 @@ func _montar_lista():
 		_botao("Demitir um", demitir)
 	var por_hora = Empresas.producao_por_hora(EMPRESA) if est.funcionarios > 0 else e.por_hora
 	_dica("Das 8:00 às 17:00 serram %s tábuas por hora do estoque e vendem.
-O salário sai do caixa (ou do seu bolso) a cada manhã." % str(por_hora))
+O salário sai do caixa (ou do seu bolso) a cada manhã." % (str(int(por_hora)) if is_equal_approx(por_hora, roundf(por_hora)) else "%.1f" % por_hora))
 
 	itens.add_child(HSeparator.new())
 	_texto("Melhorias")
